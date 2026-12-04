@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sadə CRM</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --panel: #ffffff;
+    --sidebar: #eef3f8;
+    --border: #e1e7ef;
+    --text: #2f3b4a;
+    --muted: #7a8899;
+    --accent: #5b9bd5;
+    --accent-soft: #e3effa;
+    --accent-dark: #3f80bd;
+    --green: #7cc495;  --green-bg: #eef8f1;  --green-text: #2f7a47;
+    --yellow: #e8c25a; --yellow-bg: #fdf7e6; --yellow-text: #8f6a14;
+    --blue: #8bbde8;   --blue-bg: #edf5fc;   --blue-text: #3473ad;
+    --red: #e08b8b;    --red-bg: #fcefef;    --red-text: #b04848;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+  }
+  .app { display: flex; height: 100vh; }
+
+  /* Sol menyu */
+  .sidebar {
+    width: 230px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px;
+    flex-shrink: 0;
+  }
+  .logo { font-size: 20px; font-weight: 600; color: var(--accent-dark); padding: 4px 12px 24px; }
+  .menu { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .menu button {
+    width: 100%; display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px; border: none; background: transparent;
+    border-radius: var(--radius); font: inherit; color: var(--text);
+    cursor: pointer; text-align: left;
+  }
+  .menu button:hover { background: #e2eaf3; }
+  .menu button.active { background: var(--accent-soft); color: var(--accent-dark); font-weight: 600; }
+  .menu svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+  /* Yuxarı panel */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    height: 64px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; flex-shrink: 0; gap: 16px;
+  }
+  .page-title { font-size: 18px; font-weight: 600; white-space: nowrap; }
+  .actions { display: flex; gap: 10px; align-items: center; }
+  .btn {
+    padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--text); font: inherit; font-size: 14px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { background: #f1f4f8; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn svg { width: 16px; height: 16px; vertical-align: -3px; }
+
+  .search { position: relative; width: 240px; }
+  .search svg {
+    position: absolute; left: 10px; top: 50%; width: 16px; height: 16px;
+    transform: translateY(-50%); color: var(--muted);
+  }
+  .search input {
+    width: 100%; padding: 9px 12px 9px 34px; border: 1px solid var(--border);
+    border-radius: 8px; font: inherit; font-size: 14px; background: #f9fbfd;
+  }
+  .search input:focus { outline: none; border-color: var(--accent); background: #fff; }
+
+  /* İş sahəsi */
+  .workspace { flex: 1; padding: 24px; overflow: auto; }
+  .work-area {
+    background: var(--panel); border: 1px dashed var(--border);
+    border-radius: var(--radius); min-height: 100%; padding: 24px;
+  }
+  .section-title { font-size: 15px; font-weight: 600; margin: 4px 0 12px; display: flex; justify-content: space-between; align-items: center; }
+  .section-note { font-size: 12px; color: var(--muted); font-weight: 400; }
+
+  /* Kartlar */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .stat { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; background: #fafbfd; }
+  .stat-label { font-size: 13px; color: var(--muted); }
+  .stat-num { font-size: 22px; font-weight: 600; margin-top: 4px; }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .stat-active, .k-sales   { background: var(--green-bg);  border-color: #bfe3c9; }
+  .stat-pending            { background: var(--yellow-bg); border-color: #f1dc9e; }
+  .stat-inprogress, .k-exp-in { background: var(--blue-bg); border-color: #bcd9f2; }
+  .stat-inactive, .k-cost  { background: var(--red-bg);    border-color: #efc0c0; }
+  .k-sales .stat-num { color: var(--green-text); }
+  .k-cost .stat-num { color: var(--red-text); }
+  .k-exp-in .stat-num { color: var(--blue-text); }
+  .neg { color: var(--red-text) !important; }
+
+  /* Satış və xərc panelləri */
+  .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .panel { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+  .bar-row { margin-bottom: 12px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+  .bar-head b { font-weight: 600; }
+  .bar { height: 10px; background: #f0f3f7; border-radius: 99px; overflow: hidden; }
+  .bar > div { height: 100%; border-radius: 99px; }
+  .b-active { background: var(--green); } .b-pending { background: var(--yellow); }
+  .b-inprogress { background: var(--blue); } .b-inactive { background: var(--red); }
+  .b-exp { background: #e6a5a5; }
+  .panel-total { display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 4px; font-weight: 600; }
+
+  /* Cədvəl */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; white-space: nowrap; }
+  td { font-size: 14px; }
+  td.nw { white-space: nowrap; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  /* Sətirlər neytraldır; rəng yalnız status nişanındadır */
+  tbody tr:hover td { background: #f8fafc; }
+  tfoot td { font-weight: 600; border-top: 2px solid var(--border); border-bottom: none; }
+  .no-results, .empty { padding: 30px; text-align: center; color: var(--muted); }
+  .empty { min-height: 300px; display: flex; align-items: center; justify-content: center; }
+
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .st-active { background: #cdebd6; color: var(--green-text); }
+  .st-pending { background: #f8e6b3; color: var(--yellow-text); }
+  .st-inprogress { background: #cfe4f7; color: var(--blue-text); }
+  .st-inactive { background: #f6d2d2; color: var(--red-text); }
+  .cat { background: #eef0f3; color: #5a6878; }
+  select.status-select { border: none; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; padding-right: 6px; }
+  select.status-select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .icon-btn {
+    border: 1px solid var(--border); background: #fff; border-radius: 7px;
+    padding: 5px 8px; cursor: pointer; color: var(--text);
+    display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px;
+  }
+  .icon-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); }
+  .icon-btn.danger:hover { background: var(--red-bg); border-color: var(--red); color: var(--red-text); }
+  .icon-btn.confirm { background: var(--red-bg); border-color: var(--red); color: var(--red-text); }
+  .icon-btn svg { width: 14px; height: 14px; }
+
+  /* Pop-up pəncərə */
+  .overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(47, 59, 74, 0.35);
+    backdrop-filter: blur(3px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .overlay.open { display: flex; animation: fadeIn .18s ease; }
+  .modal {
+    position: relative; background: var(--panel); border-radius: 14px;
+    width: 480px; max-width: 100%; max-height: 92vh; overflow: auto;
+    padding: 24px 24px 20px;
+    box-shadow: 0 20px 50px rgba(30, 45, 65, 0.18);
+    animation: popIn .22s ease;
+  }
+  .modal h2 { font-size: 18px; margin-bottom: 18px; padding-right: 30px; }
+  .modal-close {
+    position: absolute; top: 14px; right: 14px; width: 32px; height: 32px;
+    border: none; border-radius: 8px; background: transparent; cursor: pointer;
+    font-size: 22px; line-height: 1; color: var(--muted);
+  }
+  .modal-close:hover { background: #f1f4f8; color: var(--text); }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .field input, .field select {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--border);
+    border-radius: 8px; font: inherit; background: #fff;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+  .field input.invalid { border-color: #e39a9a; }
+  .row { display: flex; gap: 12px; }
+  .row .field { flex: 1; min-width: 0; }
+  .error { color: #c46060; font-size: 13px; min-height: 18px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes popIn { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
+
+  /* Bildirişlər */
+  .toasts { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 10px; z-index: 200; }
+  .toast {
+    min-width: 260px; max-width: 340px; background: #fff; border: 1px solid var(--border);
+    border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08); font-size: 14px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    animation: slideIn .25s ease;
+  }
+  .toast.success { border-left-color: var(--green); }
+  .toast.info { border-left-color: var(--blue); }
+  .toast.warn { border-left-color: var(--yellow); }
+  .toast-title { font-weight: 600; margin-bottom: 2px; }
+  .toast-msg { color: var(--muted); font-size: 13px; }
+  .toast-close { border: none; background: none; cursor: pointer; color: var(--muted); font-size: 18px; line-height: 1; }
+  .toast.hide { opacity: 0; transform: translateX(20px); transition: all .25s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo">CRM</div>
+    <ul class="menu">
+      <li><button data-page="dashboard" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span data-i18n="dashboard"></span></button></li>
+      <li><button data-page="customers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg>
+        <span data-i18n="customers"></span></button></li>
+      <li><button data-page="sales">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l2.5 12h11L21 7H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
+        <span data-i18n="sales"></span></button></li>
+      <li><button data-page="finance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
+        <span data-i18n="finance"></span></button></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="page-title" id="pageTitle"></div>
+      <div class="actions">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="searchInput" type="search">
+        </div>
+        <button class="btn" id="bellBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+        </button>
+        <button class="btn" id="langBtn"></button>
+        <button class="btn btn-primary" id="addBtn">+ <span data-i18n="addCustomer"></span></button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div class="work-area" id="workArea"></div>
+    </main>
+  </div>
+</div>
+
+<!-- Müştəri pop-up pəncərəsi -->
+<div class="overlay" id="customerOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <button class="modal-close" data-close="customerOverlay" data-i18n-title="close">&times;</button>
+    <h2 id="modalTitle"></h2>
+    <div class="field">
+      <label data-i18n="name"></label>
+      <input id="cName">
+    </div>
+    <div class="row">
+      <div class="field">
+        <label data-i18n="company"></label>
+        <input id="cCompany">
+      </div>
+      <div class="field">
+        <label data-i18n="workplace"></label>
+        <input id="cWorkplace">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label data-i18n="phone"></label>
+        <input id="cPhone" type="tel">
+      </div>
+      <div class="field">
+        <label data-i18n="email"></label>
+        <input id="cEmail" type="email">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label data-i18n="amountAzn"></label>
+        <input id="cAmount" type="number" min="0" step="0.01" placeholder="0">
+      </div>
+      <div class="field">
+        <label data-i18n="date"></label>
+        <input id="cDate" type="date">
+      </div>
+    </div>
+    <div class="field">
+      <label data-i18n="status"></label>
+      <select id="cStatus"></select>
+    </div>
+    <div class="error" id="formError"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" data-close="customerOverlay" data-i18n="cancel"></button>
+      <button type="button" class="btn btn-primary" id="saveBtn" data-i18n="save"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Xərc pop-up pəncərəsi -->
+<div class="overlay" id="expenseOverlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <button class="modal-close" data-close="expenseOverlay" data-i18n-title="close">&times;</button>
+    <h2 data-i18n="addExpense"></h2>
+    <div class="field">
+      <label data-i18n="description"></label>
+      <input id="eDesc">
+    </div>
+    <div class="row">
+      <div class="field">
+        <label data-i18n="category"></label>
+        <select id="eCat"></select>
+      </div>
+      <div class="field">
+        <label data-i18n="amountAzn"></label>
+        <input id="eAmount" type="number" min="0" step="0.01" placeholder="0">
+      </div>
+    </div>
+    <div class="field">
+      <label data-i18n="date"></label>
+      <input id="eDate" type="date">
+    </div>
+    <div class="error" id="expError"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" data-close="expenseOverlay" data-i18n="cancel"></button>
+      <button type="button" class="btn btn-primary" id="saveExpBtn" data-i18n="save"></button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+  const texts = {
+    az: {
+      dashboard: "Dashboard", customers: "Müştərilər", sales: "Satış", finance: "Maliyyə",
+      addCustomer: "Müştəri əlavə et", editCustomer: "Müştərini redaktə et",
+      name: "Ad Soyad", phone: "Telefon", email: "E-poçt", company: "Şirkət", workplace: "İş yeri",
+      date: "Tarix", status: "Status", amount: "Məbləğ", amountAzn: "Məbləğ (₼)",
+      cancel: "Ləğv et", save: "Yadda saxla", close: "Bağla", lang: "English",
+      edit: "Redaktə", del: "Sil", sure: "Əminsiniz?", actions: "Əməliyyat",
+      nameRequired: "Ad Soyad mütləq doldurulmalıdır.",
+      amountInvalid: "Məbləğ 0 və ya daha böyük rəqəm olmalıdır.",
+      descRequired: "Təsvir mütləq doldurulmalıdır.",
+      st_active: "Aktiv", st_pending: "Gözləmədə", st_inprogress: "Prosesdə", st_inactive: "Deaktiv",
+      changeStatus: "Statusu dəyiş", total: "Cəmi",
+      search: "Axtar...", noResults: "Axtarışa uyğun nəticə tapılmadı.",
+      empty: "Hələ məlumat yoxdur.",
+      kSales: "Satış (aktiv)", kExpected: "Gözlənilən gəlir", kExpenses: "Xərclər", kProfit: "Mənfəət",
+      kSalesSub: "Aktiv müştərilərin məbləği", kExpectedSub: "Prosesdə + gözləmədə",
+      kExpensesSub: "Bütün xərclər", kProfitSub: "Satış − xərclər",
+      customersCount: "müştəri",
+      salesByStatus: "Satış — statuslar üzrə", expensesByCat: "Xərclər — kateqoriyalar üzrə",
+      salesNote: "Satışa yalnız Aktiv müştərilər daxildir",
+      lost: "İtirilmiş (deaktiv)",
+      expensesList: "Xərclər siyahısı", addExpense: "Xərc əlavə et",
+      description: "Təsvir", category: "Kateqoriya",
+      cat_rent: "İcarə", cat_salary: "Əmək haqqı", cat_marketing: "Marketinq",
+      cat_utilities: "Kommunal", cat_software: "Proqram təminatı", cat_other: "Digər",
+      nAdded: "Yeni müştəri əlavə olundu", nUpdated: "Müştəri məlumatları yeniləndi",
+      nStatus: "Status dəyişdi", nExpAdded: "Xərc əlavə olundu", nExpDeleted: "Xərc silindi",
+      bellOff: "Brauzer bildirişlərini aç", bellOn: "Brauzer bildirişləri açıqdır",
+      nEnabled: "Bildirişlər aktivdir", nEnabledMsg: "Dəyişikliklər barədə sistem bildirişi alacaqsınız.",
+      nBlocked: "Bildiriş icazəsi verilmədi", nBlockedMsg: "Brauzer bildirişləri bu səhifədə işləmir və ya bloklanıb. Səhifə daxili bildirişlər işləməyə davam edəcək."
+    },
+    en: {
+      dashboard: "Dashboard", customers: "Customers", sales: "Sales", finance: "Finance",
+      addCustomer: "Add customer", editCustomer: "Edit customer",
+      name: "Full name", phone: "Phone", email: "Email", company: "Company", workplace: "Workplace",
+      date: "Date", status: "Status", amount: "Amount", amountAzn: "Amount (₼)",
+      cancel: "Cancel", save: "Save", close: "Close", lang: "Azərbaycanca",
+      edit: "Edit", del: "Delete", sure: "Sure?", actions: "Actions",
+      nameRequired: "Full name is required.",
+      amountInvalid: "Amount must be a number of 0 or more.",
+      descRequired: "Description is required.",
+      st_active: "Active", st_pending: "Pending", st_inprogress: "In progress", st_inactive: "Inactive",
+      changeStatus: "Change status", total: "Total",
+      search: "Search...", noResults: "Nothing matches your search.",
+      empty: "No data yet.",
+      kSales: "Sales (active)", kExpected: "Expected revenue", kExpenses: "Expenses", kProfit: "Profit",
+      kSalesSub: "Sum of active customers", kExpectedSub: "In progress + pending",
+      kExpensesSub: "All expenses", kProfitSub: "Sales − expenses",
+      customersCount: "customers",
+      salesByStatus: "Sales by status", expensesByCat: "Expenses by category",
+      salesNote: "Only Active customers count as sales",
+      lost: "Lost (inactive)",
+      expensesList: "Expenses", addExpense: "Add expense",
+      description: "Description", category: "Category",
+      cat_rent: "Rent", cat_salary: "Salaries", cat_marketing: "Marketing",
+      cat_utilities: "Utilities", cat_software: "Software", cat_other: "Other",
+      nAdded: "New customer added", nUpdated: "Customer details updated",
+      nStatus: "Status changed", nExpAdded: "Expense added", nExpDeleted: "Expense deleted",
+      bellOff: "Turn on browser notifications", bellOn: "Browser notifications are on",
+      nEnabled: "Notifications enabled", nEnabledMsg: "You'll get a system notification about changes.",
+      nBlocked: "Notification permission not granted", nBlockedMsg: "Browser notifications don't work on this page or are blocked. In-page notifications will keep working."
+    }
+  };
+
+  const STATUSES = ["active", "inprogress", "pending", "inactive"];
+  const CATEGORIES = ["rent", "salary", "marketing", "utilities", "software", "other"];
+  const STORE_KEY = "simpleCrmData";
+
+  // Nümunə məlumatlar (uydurma)
+  const SAMPLE_CUSTOMERS = [
+    { name: "Elvin Məmmədov",   company: "Xəzər Logistika",    workplace: "Satış meneceri",     phone: "+994 50 123 45 67", email: "elvin.m@example.com",  date: "2026-11-03", status: "active",     amount: 4500 },
+    { name: "Aynur Həsənova",   company: "Günəş Tekstil",      workplace: "Baş mühasib",        phone: "+994 55 234 56 78", email: "aynur.h@example.com",  date: "2026-11-07", status: "pending",    amount: 2800 },
+    { name: "Rəşad Əliyev",     company: "Abşeron Tikinti",    workplace: "Layihə rəhbəri",     phone: "+994 51 345 67 89", email: "rashad.a@example.com", date: "2026-11-10", status: "inprogress", amount: 12000 },
+    { name: "Leyla Quliyeva",   company: "Nar Dizayn Studio",  workplace: "Art direktor",       phone: "+994 70 456 78 90", email: "leyla.q@example.com",  date: "2026-11-12", status: "active",     amount: 3600 },
+    { name: "Tural İsmayılov",  company: "Qafqaz Agro",        workplace: "Təchizat şöbəsi",    phone: "+994 77 567 89 01", email: "tural.i@example.com",  date: "2026-11-15", status: "inactive",   amount: 1500 },
+    { name: "Nigar Babayeva",   company: "Ulduz Tibb Mərkəzi", workplace: "İnzibati direktor",  phone: "+994 50 678 90 12", email: "nigar.b@example.com",  date: "2026-11-18", status: "inprogress", amount: 7800 },
+    { name: "Kamran Rzayev",    company: "Şirvan Mebel",       workplace: "Direktor",           phone: "+994 55 789 01 23", email: "kamran.r@example.com", date: "2026-11-21", status: "pending",    amount: 5200 },
+    { name: "Səbinə Hüseynova", company: "Bulaq Qida",         workplace: "Marketinq meneceri", phone: "+994 51 890 12 34", email: "sabina.h@example.com", date: "2026-11-25", status: "active",     amount: 2400 },
+    { name: "Orxan Nəbiyev",    company: "Dağ IT Həlləri",     workplace: "Texniki direktor",   phone: "+994 70 901 23 45", email: "orkhan.n@example.com", date: "2026-11-28", status: "inactive",   amount: 9000 },
+    { name: "Günel Səfərova",   company: "Mavi Turizm",        workplace: "Satış şöbəsi",       phone: "+994 77 012 34 56", email: "gunel.s@example.com",  date: "2026-12-02", status: "inprogress", amount: 3300 }
+  ];
+  const SAMPLE_EXPENSES = [
+    { desc: "Ofis icarəsi — noyabr",   cat: "rent",      amount: 1800, date: "2026-11-01" },
+    { desc: "İşçilərin əmək haqqı",    cat: "salary",    amount: 4200, date: "2026-11-30" },
+    { desc: "Sosial media reklamı",    cat: "marketing", amount: 650,  date: "2026-11-14" },
+    { desc: "İşıq, su, internet",      cat: "utilities", amount: 220,  date: "2026-11-20" },
+    { desc: "CRM və ofis proqramları", cat: "software",  amount: 180,  date: "2026-11-05" },
+    { desc: "Nəqliyyat xərcləri",      cat: "other",     amount: 300,  date: "2026-11-26" }
+  ];
+
+  // ---------- Saxlama ----------
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; }
+    catch (e) { return {}; }
+  }
+  function persist() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        customers, expenses, lang, seeded: true, expensesSeeded: true
+      }));
+    } catch (e) { /* yaddaş əlçatan deyil */ }
+  }
+  function toAmount(v) {
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : 0;
+  }
+
+  const saved = load();
+  let lang = saved.lang === "en" ? "en" : "az";
+  let page = "dashboard";
+
+  let savedCustomers = Array.isArray(saved.customers) ? saved.customers : [];
+  if (!saved.seeded || !savedCustomers.length) {
+    savedCustomers = SAMPLE_CUSTOMERS.map(c => ({ ...c })).concat(savedCustomers);
+  }
+  // Köhnə qeydlərdə məbləğ yoxdursa: nümunədirsə nümunə məbləği, deyilsə 0
+  const customers = savedCustomers.map(c => {
+    let amount = c.amount;
+    if (amount === undefined || amount === null || amount === "") {
+      const s = SAMPLE_CUSTOMERS.find(x => x.email && x.email === c.email);
+      amount = s ? s.amount : 0;
+    }
+    return { ...c, amount: toAmount(amount), status: STATUSES.includes(c.status) ? c.status : "active" };
+  });
+
+  let expenses = Array.isArray(saved.expenses) ? saved.expenses : [];
+  if (!saved.expensesSeeded) expenses = SAMPLE_EXPENSES.map(e => ({ ...e })).concat(expenses);
+  expenses = expenses.map(e => ({ ...e, amount: toAmount(e.amount), cat: CATEGORIES.includes(e.cat) ? e.cat : "other" }));
+
+  persist();
+
+  // ---------- Köməkçilər ----------
+  const $ = (id) => document.getElementById(id);
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function money(n) {
+    const v = Math.round((Number(n) || 0) * 100) / 100;
+    const neg = v < 0;
+    const [i, d] = Math.abs(v).toFixed(2).split(".");
+    const int = i.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    return (neg ? "−" : "") + int + (d === "00" ? "" : "," + d) + " ₼";
+  }
+  function today() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function fmtDate(v) {
+    if (!v) return "";
+    const [y, m, d] = v.split("-");
+    return `${d}.${m}.${y}`;
+  }
+  const sum = (arr) => arr.reduce((a, x) => a + (Number(x.amount) || 0), 0);
+
+  // Bütün rəqəmlər hər dəfə müştəri və xərc siyahısından yenidən hesablanır
+  function totals() {
+    const byStatus = {};
+    STATUSES.forEach(s => {
+      const list = customers.filter(c => c.status === s);
+      byStatus[s] = { count: list.length, amount: sum(list) };
+    });
+    const byCat = {};
+    CATEGORIES.forEach(k => byCat[k] = sum(expenses.filter(e => e.cat === k)));
+    const salesTotal = byStatus.active.amount;
+    const expected = byStatus.inprogress.amount + byStatus.pending.amount;
+    const expTotal = sum(expenses);
+    return { byStatus, byCat, salesTotal, expected, expTotal, profit: salesTotal - expTotal };
+  }
+
+  function query() { return $("searchInput").value.trim().toLocaleLowerCase(); }
+  function matches(values) {
+    const q = query();
+    return !q || values.some(v => String(v ?? "").toLocaleLowerCase().includes(q));
+  }
+
+  // ---------- Səhifələr ----------
+  function kpis(t, T) {
+    return `<div class="stats">
+      <div class="stat k-sales"><div class="stat-label">${t.kSales}</div><div class="stat-num">${money(T.salesTotal)}</div><div class="stat-sub">${t.kSalesSub}</div></div>
+      <div class="stat k-exp-in"><div class="stat-label">${t.kExpected}</div><div class="stat-num">${money(T.expected)}</div><div class="stat-sub">${t.kExpectedSub}</div></div>
+      <div class="stat k-cost"><div class="stat-label">${t.kExpenses}</div><div class="stat-num">${money(T.expTotal)}</div><div class="stat-sub">${t.kExpensesSub}</div></div>
+      <div class="stat"><div class="stat-label">${t.kProfit}</div><div class="stat-num ${T.profit < 0 ? "neg" : ""}">${money(T.profit)}</div><div class="stat-sub">${t.kProfitSub}</div></div>
+    </div>`;
+  }
+
+  function statusCards(t, T) {
+    return `<div class="stats">${STATUSES.map(s => `
+      <div class="stat stat-${s}">
+        <div class="stat-label">${t["st_" + s]}</div>
+        <div class="stat-num">${money(T.byStatus[s].amount)}</div>
+        <div class="stat-sub">${T.byStatus[s].count} ${t.customersCount}</div>
+      </div>`).join("")}</div>`;
+  }
+
+  function salesPanel(t, T) {
+    const all = STATUSES.reduce((a, s) => a + T.byStatus[s].amount, 0) || 1;
+    return `<div class="panel">
+      <div class="section-title">${t.salesByStatus}</div>
+      ${STATUSES.map(s => `<div class="bar-row">
+        <div class="bar-head"><span>${s === "inactive" ? t.lost : t["st_" + s]} · ${T.byStatus[s].count}</span><b>${money(T.byStatus[s].amount)}</b></div>
+        <div class="bar"><div class="b-${s}" style="width:${(T.byStatus[s].amount / all * 100).toFixed(1)}%"></div></div>
+      </div>`).join("")}
+      <div class="panel-total"><span>${t.kSales}</span><span>${money(T.salesTotal)}</span></div>
+      <div class="section-note" style="margin-top:6px">${t.salesNote}</div>
+    </div>`;
+  }
+
+  function expensesPanel(t, T) {
+    const max = Math.max(...CATEGORIES.map(k => T.byCat[k]), 1);
+    return `<div class="panel">
+      <div class="section-title">${t.expensesByCat}</div>
+      ${CATEGORIES.map(k => `<div class="bar-row">
+        <div class="bar-head"><span>${t["cat_" + k]}</span><b>${money(T.byCat[k])}</b></div>
+        <div class="bar"><div class="b-exp" style="width:${(T.byCat[k] / max * 100).toFixed(1)}%"></div></div>
+      </div>`).join("")}
+      <div class="panel-total"><span>${t.kExpenses}</span><span>${money(T.expTotal)}</span></div>
+    </div>`;
+  }
+
+  function statusSelect(t, c, i) {
+    return `<select class="badge status-select st-${c.status}" data-index="${i}" title="${t.changeStatus}">
+      ${STATUSES.map(s => `<option value="${s}"${s === c.status ? " selected" : ""}>${t["st_" + s]}</option>`).join("")}
+    </select>`;
+  }
+
+  function customersTable(t, compact) {
+    const rows = customers.map((c, i) => ({ c, i }))
+      .filter(({ c }) => matches([c.name, c.company, c.workplace, c.phone, c.email, c.amount, t["st_" + c.status]]));
+    if (compact) rows.sort((a, b) => b.c.amount - a.c.amount);
+    const cols = compact ? 6 : 9;
+    const body = rows.length ? rows.map(({ c, i }) => `<tr class="row-${c.status}">
+        <td>${esc(c.name)}</td><td>${esc(c.company)}</td>
+        ${compact ? "" : `<td>${esc(c.workplace)}</td><td class="nw">${esc(c.phone)}</td><td>${esc(c.email)}</td>`}
+        <td class="nw">${esc(fmtDate(c.date))}</td>
+        <td class="num">${money(c.amount)}</td>
+        <td class="nw">${statusSelect(t, c, i)}</td>
+        <td class="nw"><button class="icon-btn" data-edit="${i}" title="${t.editCustomer}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>${t.edit}</button></td>
+      </tr>`).join("")
+      : `<tr><td colspan="${cols}" class="no-results">${customers.length ? t.noResults : t.empty}</td></tr>`;
+    return `<div class="table-wrap"><table>
+      <thead><tr>
+        <th>${t.name}</th><th>${t.company}</th>
+        ${compact ? "" : `<th>${t.workplace}</th><th>${t.phone}</th><th>${t.email}</th>`}
+        <th>${t.date}</th><th class="num">${t.amount}</th><th>${t.status}</th><th>${t.actions}</th>
+      </tr></thead>
+      <tbody>${body}</tbody>
+      ${rows.length ? `<tfoot><tr><td colspan="${compact ? 3 : 6}">${t.total} (${rows.length})</td>
+        <td class="num">${money(sum(rows.map(r => r.c)))}</td><td colspan="2"></td></tr></tfoot>` : ""}
+    </table></div>`;
+  }
+
+  function expensesTable(t) {
+    const rows = expenses.map((e, i) => ({ e, i }))
+      .filter(({ e }) => matches([e.desc, t["cat_" + e.cat], e.amount]))
+      .sort((a, b) => (b.e.date || "").localeCompare(a.e.date || ""));
+    const body = rows.length ? rows.map(({ e, i }) => `<tr class="row-exp">
+        <td>${esc(e.desc)}</td>
+        <td><span class="badge cat">${t["cat_" + e.cat]}</span></td>
+        <td class="nw">${esc(fmtDate(e.date))}</td>
+        <td class="num">${money(e.amount)}</td>
+        <td class="nw"><button class="icon-btn danger" data-del-exp="${i}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>${t.del}</span></button></td>
+      </tr>`).join("")
+      : `<tr><td colspan="5" class="no-results">${expenses.length ? t.noResults : t.empty}</td></tr>`;
+    return `<div class="table-wrap"><table>
+      <thead><tr><th>${t.description}</th><th>${t.category}</th><th>${t.date}</th><th class="num">${t.amount}</th><th>${t.actions}</th></tr></thead>
+      <tbody>${body}</tbody>
+      ${rows.length ? `<tfoot><tr><td colspan="3">${t.total} (${rows.length})</td><td class="num">${money(sum(rows.map(r => r.e)))}</td><td></td></tr></tfoot>` : ""}
+    </table></div>`;
+  }
+
+  function render() {
+    const t = texts[lang];
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t[el.dataset.i18n]);
+    document.querySelectorAll("[data-i18n-title]").forEach(el => el.title = t[el.dataset.i18nTitle]);
+    $("cStatus").innerHTML = STATUSES.map(s => `<option value="${s}">${t["st_" + s]}</option>`).join("");
+    $("eCat").innerHTML = CATEGORIES.map(k => `<option value="${k}">${t["cat_" + k]}</option>`).join("");
+    if (editIndex !== null && customers[editIndex]) $("cStatus").value = customers[editIndex].status;
+    $("langBtn").textContent = t.lang;
+    $("pageTitle").textContent = t[page];
+    $("searchInput").placeholder = t.search;
+    const on = sysNotifyOn();
+    $("bellBtn").title = on ? t.bellOn : t.bellOff;
+    $("bellBtn").classList.toggle("btn-primary", on);
+    document.querySelectorAll(".menu button").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+
+    const T = totals();
+    let html = "";
+    if (page === "dashboard") {
+      html = kpis(t, T)
+        + `<div class="panels">${salesPanel(t, T)}${expensesPanel(t, T)}</div>`
+        + `<div class="section-title">${t.customers}</div>` + customersTable(t, true);
+    } else if (page === "customers") {
+      html = statusCards(t, T) + customersTable(t, false);
+    } else if (page === "sales") {
+      html = statusCards(t, T)
+        + `<div class="panels">${salesPanel(t, T)}</div>`
+        + `<div class="section-title">${t.sales}</div>` + customersTable(t, true);
+    } else if (page === "finance") {
+      html = kpis(t, T)
+        + `<div class="panels">${expensesPanel(t, T)}</div>`
+        + `<div class="section-title"><span>${t.expensesList}</span>
+             <button class="btn btn-primary" id="addExpBtn">+ ${t.addExpense}</button></div>`
+        + expensesTable(t);
+    }
+    $("workArea").innerHTML = html;
+  }
+
+  // ---------- Bildirişlər ----------
+  function notify(title, msg, type = "success") {
+    const el = document.createElement("div");
+    el.className = "toast " + type;
+    el.innerHTML = `<div><div class="toast-title">${esc(title)}</div><div class="toast-msg">${esc(msg)}</div></div>
+      <button class="toast-close" title="${texts[lang].close}">&times;</button>`;
+    const remove = () => { el.classList.add("hide"); setTimeout(() => el.remove(), 250); };
+    el.querySelector(".toast-close").addEventListener("click", remove);
+    $("toasts").appendChild(el);
+    setTimeout(remove, 4000);
+    if (sysNotifyOn()) {
+      try { new Notification(title, { body: msg }); } catch (e) { /* dəstəklənmir */ }
+    }
+  }
+  function sysNotifyOn() {
+    try { return "Notification" in window && Notification.permission === "granted"; }
+    catch (e) { return false; }
+  }
+
+  // ---------- Pop-up pəncərələr ----------
+  let editIndex = null; // null = yeni müştəri
+  const cFields = ["cName", "cCompany", "cWorkplace", "cPhone", "cEmail", "cAmount", "cDate"];
+  const eFields = ["eDesc", "eAmount", "eDate"];
+
+  function openOverlay(id, focusId) {
+    $(id).classList.add("open");
+    setTimeout(() => $(focusId).focus(), 30);
+  }
+  function closeOverlay(id) { $(id).classList.remove("open"); }
+
+  function openCustomer(index) {
+    editIndex = Number.isInteger(index) && customers[index] ? index : null;
+    const t = texts[lang];
+    cFields.forEach(id => $(id).classList.remove("invalid"));
+    $("formError").textContent = "";
+    if (editIndex === null) {
+      cFields.forEach(id => $(id).value = "");
+      $("cDate").value = today();
+      $("cStatus").value = "active";
+      $("modalTitle").textContent = t.addCustomer;
+    } else {
+      const c = customers[editIndex];
+      $("cName").value = c.name || "";
+      $("cCompany").value = c.company || "";
+      $("cWorkplace").value = c.workplace || "";
+      $("cPhone").value = c.phone || "";
+      $("cEmail").value = c.email || "";
+      $("cAmount").value = c.amount || "";
+      $("cDate").value = c.date || "";
+      $("cStatus").value = c.status;
+      $("modalTitle").textContent = t.editCustomer;
+    }
+    openOverlay("customerOverlay", "cName");
+  }
+
+  function saveCustomer() {
+    const t = texts[lang];
+    cFields.forEach(id => $(id).classList.remove("invalid"));
+    const name = $("cName").value.trim();
+    if (!name) {
+      $("cName").classList.add("invalid"); $("formError").textContent = t.nameRequired; $("cName").focus(); return;
+    }
+    const rawAmount = $("cAmount").value.trim();
+    const amountNum = rawAmount === "" ? 0 : Number(rawAmount);
+    if (!Number.isFinite(amountNum) || amountNum < 0 || $("cAmount").validity.badInput) {
+      $("cAmount").classList.add("invalid"); $("formError").textContent = t.amountInvalid; $("cAmount").focus(); return;
+    }
+    const data = {
+      name,
+      company: $("cCompany").value.trim(),
+      workplace: $("cWorkplace").value.trim(),
+      phone: $("cPhone").value.trim(),
+      email: $("cEmail").value.trim(),
+      amount: toAmount(amountNum),
+      date: $("cDate").value,
+      status: STATUSES.includes($("cStatus").value) ? $("cStatus").value : "active"
+    };
+    if (editIndex === null) {
+      customers.push(data);
+      $("searchInput").value = "";
+      if (page !== "dashboard") page = "customers";
+      notify(t.nAdded, `${name} · ${money(data.amount)}`, "success");
+    } else {
+      customers[editIndex] = data;
+      notify(t.nUpdated, `${name} · ${money(data.amount)}`, "info");
+    }
+    persist();
+    closeOverlay("customerOverlay");
+    render();
+  }
+
+  function openExpense() {
+    eFields.forEach(id => { $(id).value = ""; $(id).classList.remove("invalid"); });
+    $("eDate").value = today();
+    $("eCat").value = "other";
+    $("expError").textContent = "";
+    openOverlay("expenseOverlay", "eDesc");
+  }
+
+  function saveExpense() {
+    const t = texts[lang];
+    eFields.forEach(id => $(id).classList.remove("invalid"));
+    const desc = $("eDesc").value.trim();
+    if (!desc) {
+      $("eDesc").classList.add("invalid"); $("expError").textContent = t.descRequired; $("eDesc").focus(); return;
+    }
+    const raw = $("eAmount").value.trim();
+    const n = Number(raw);
+    if (raw === "" || !Number.isFinite(n) || n < 0 || $("eAmount").validity.badInput) {
+      $("eAmount").classList.add("invalid"); $("expError").textContent = t.amountInvalid; $("eAmount").focus(); return;
+    }
+    const cat = CATEGORIES.includes($("eCat").value) ? $("eCat").value : "other";
+    expenses.push({ desc, cat, amount: toAmount(n), date: $("eDate").value });
+    persist();
+    closeOverlay("expenseOverlay");
+    render();
+    notify(t.nExpAdded, `${desc} · ${money(n)}`, "warn");
+  }
+
+  // ---------- Hadisələr ----------
+  document.querySelectorAll(".menu button").forEach(b =>
+    b.addEventListener("click", () => { page = b.dataset.page; render(); }));
+
+  $("langBtn").addEventListener("click", () => { lang = lang === "az" ? "en" : "az"; persist(); render(); });
+  $("addBtn").addEventListener("click", () => openCustomer(null));
+  $("saveBtn").addEventListener("click", saveCustomer);
+  $("saveExpBtn").addEventListener("click", saveExpense);
+  $("searchInput").addEventListener("input", render);
+
+  document.querySelectorAll("[data-close]").forEach(b =>
+    b.addEventListener("click", () => closeOverlay(b.dataset.close)));
+  document.querySelectorAll(".overlay").forEach(o =>
+    o.addEventListener("click", e => { if (e.target === o) closeOverlay(o.id); }));
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.querySelectorAll(".overlay.open").forEach(o => closeOverlay(o.id));
+  });
+  cFields.forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") saveCustomer(); }));
+  eFields.forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") saveExpense(); }));
+
+  // Statusu dəyişəndə bütün rəqəmlər yenidən hesablanır
+  $("workArea").addEventListener("change", e => {
+    const sel = e.target.closest("select.status-select");
+    if (!sel) return;
+    const c = customers[Number(sel.dataset.index)];
+    if (!c || !STATUSES.includes(sel.value)) return;
+    c.status = sel.value;
+    persist();
+    render();
+    const t = texts[lang];
+    notify(t.nStatus, `${c.name} → ${t["st_" + c.status]} · ${money(c.amount)}`, "info");
+  });
+
+  let pendingDelete = null;
+  $("workArea").addEventListener("click", e => {
+    const t = texts[lang];
+    const edit = e.target.closest("[data-edit]");
+    if (edit) { openCustomer(Number(edit.dataset.edit)); return; }
+    if (e.target.closest("#addExpBtn")) { openExpense(); return; }
+    const del = e.target.closest("[data-del-exp]");
+    if (del) {
+      const i = Number(del.dataset.delExp);
+      if (pendingDelete !== i) {
+        // Birinci klik: təsdiq istə
+        pendingDelete = i;
+        render();
+        const b = document.querySelector(`[data-del-exp="${i}"]`);
+        if (b) { b.classList.add("confirm"); b.querySelector("span").textContent = t.sure; }
+        return;
+      }
+      const removed = expenses.splice(i, 1)[0];
+      pendingDelete = null;
+      persist();
+      render();
+      if (removed) notify(t.nExpDeleted, `${removed.desc} · ${money(removed.amount)}`, "info");
+      return;
+    }
+    if (pendingDelete !== null) { pendingDelete = null; render(); }
+  });
+
+  $("bellBtn").addEventListener("click", async () => {
+    const t = texts[lang];
+    if (sysNotifyOn()) { notify(t.nEnabled, t.nEnabledMsg, "info"); return; }
+    let result = "denied";
+    try { if ("Notification" in window) result = await Notification.requestPermission(); }
+    catch (e) { result = "denied"; }
+    render();
+    if (result === "granted") notify(t.nEnabled, t.nEnabledMsg, "success");
+    else notify(t.nBlocked, t.nBlockedMsg, "warn");
+  });
+
+  render();
+</script>
+</body>
+</html>
