@@ -115,6 +115,36 @@
 
   /* İş sahəsi */
   .workspace { flex: 1; padding: 24px; overflow: auto; }
+
+  /* Dashboard: dəyişən "reklam" lenti */
+  .promo {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
+    padding: 14px 18px; border-radius: var(--radius);
+    background: linear-gradient(100deg, #e3effa 0%, #eef8f1 100%);
+    border: 1px solid #cfe2f3; min-height: 64px; overflow: hidden;
+  }
+  .promo[hidden] { display: none; }
+  .promo-icon {
+    width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+    background: #fff; color: var(--accent-dark); border: 1px solid #cfe2f3;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .promo-body { flex: 1; min-width: 0; }
+  .promo-label { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #2f7a47; }
+  .promo-text { font-size: 14.5px; color: var(--text); margin-top: 2px; line-height: 1.45; }
+  .promo-text b { color: var(--accent-dark); }
+  .promo-anim { animation: promoPop .55s cubic-bezier(.2,.9,.3,1.25); }
+  @keyframes promoPop {
+    0%   { opacity: 0; transform: translateY(10px) scale(.96); }
+    100% { opacity: 1; transform: none; }
+  }
+  .promo-dots { display: flex; gap: 6px; flex-shrink: 0; }
+  .promo-dots button {
+    width: 8px; height: 8px; border-radius: 50%; border: none; padding: 0; cursor: pointer;
+    background: #bcd3e8; transition: all .2s;
+  }
+  .promo-dots button.on { background: var(--accent-dark); width: 20px; border-radius: 99px; }
+  @media (prefers-reduced-motion: reduce) { .promo-anim { animation: none; } }
   .work-area {
     background: var(--panel); border: 1px dashed var(--border);
     border-radius: var(--radius); min-height: 100%; padding: 24px;
@@ -285,6 +315,14 @@
     </header>
 
     <main class="workspace">
+      <section class="promo" id="promo" hidden aria-live="polite">
+        <div class="promo-icon" id="promoIcon">✦</div>
+        <div class="promo-body" id="promoBody">
+          <div class="promo-label" id="promoLabel"></div>
+          <div class="promo-text" id="promoText"></div>
+        </div>
+        <div class="promo-dots" id="promoDots"></div>
+      </section>
       <div class="work-area" id="workArea"></div>
     </main>
   </div>
@@ -385,6 +423,13 @@
   const texts = {
     az: {
       tagline: "Biznesin nəbzi, gəlirin axını",
+      promo: [
+        ["🚀", "BizFlow haqqında", "<b>BizFlow</b> 9 dekabr 2026-cı ildə yaradılıb."],
+        ["👤", "Müəllif", "Layihə <b>Cəmil Mehdiyev</b> tərəfindən hazırlanıb."],
+        ["💼", "Nə üçündür?", "BizFlow kiçik və orta bizneslərin müştərilərini, satışlarını və xərclərini bir yerdə idarə etməsi üçün yaradılıb."],
+        ["📈", "Rəqəmlərlə qərar verin", "Müştərinin statusu dəyişən kimi satış, gözlənilən gəlir və mənfəət avtomatik yenidən hesablanır."],
+        ["☁️", "Hər yerdən əlçatan", "Məlumatlarınız təhlükəsiz bulud bazasında saxlanılır və istənilən cihazdan açılır."]
+      ],
       dashboard: "Dashboard", customers: "Müştərilər", sales: "Satış", finance: "Maliyyə",
       addCustomer: "Müştəri əlavə et", editCustomer: "Müştərini redaktə et",
       name: "Ad Soyad", phone: "Telefon", email: "E-poçt", company: "Şirkət", workplace: "İş yeri",
@@ -426,6 +471,13 @@
     },
     en: {
       tagline: "Your business pulse, your revenue flow",
+      promo: [
+        ["🚀", "About BizFlow", "<b>BizFlow</b> was created on 9 December 2026."],
+        ["👤", "Author", "The project was built by <b>Cəmil Mehdiyev</b>."],
+        ["💼", "What it's for", "BizFlow helps small and medium businesses manage their customers, sales and expenses in one place."],
+        ["📈", "Decide with numbers", "As soon as a customer's status changes, sales, expected revenue and profit are recalculated automatically."],
+        ["☁️", "Available anywhere", "Your data is kept in a secure cloud database and opens on any device."]
+      ],
       dashboard: "Dashboard", customers: "Customers", sales: "Sales", finance: "Finance",
       addCustomer: "Add customer", editCustomer: "Edit customer",
       name: "Full name", phone: "Phone", email: "Email", company: "Company", workplace: "Workplace",
@@ -718,6 +770,7 @@
     $("addBtn").disabled = state !== "ready";
     document.querySelectorAll(".menu button").forEach(b => b.classList.toggle("active", b.dataset.page === page));
     renderUser();
+    renderPromo();
 
     let html = "";
     if (state === "loading") html = statusScreen(t.loading);
@@ -1026,6 +1079,45 @@
     render();
     if (result === "granted") notify(t.nEnabled, t.nEnabledMsg, "success");
     else notify(t.nBlocked, t.nBlockedMsg, "warn");
+  });
+
+  // ---------- Dashboard "reklam" lenti ----------
+  let promoIndex = 0, promoTimer = null, promoPaused = false;
+  const PROMO_MS = 5000;
+  function showPromo(i, animate = true) {
+    const items = texts[lang].promo;
+    promoIndex = (i + items.length) % items.length;
+    const [icon, label, html] = items[promoIndex];
+    $("promoIcon").textContent = icon;
+    $("promoLabel").textContent = label;
+    $("promoText").innerHTML = html;   // mətn yalnız proqramın öz sabit mətnidir
+    $("promoDots").innerHTML = items.map((_, k) =>
+      `<button type="button" data-promo="${k}" class="${k === promoIndex ? "on" : ""}" aria-label="${k + 1}"></button>`).join("");
+    if (animate) {
+      const body = $("promoBody"), ic = $("promoIcon");
+      [body, ic].forEach(el => { el.classList.remove("promo-anim"); void el.offsetWidth; el.classList.add("promo-anim"); });
+    }
+  }
+  function startPromo() {
+    clearInterval(promoTimer);
+    promoTimer = setInterval(() => { if (!promoPaused && !document.hidden) showPromo(promoIndex + 1); }, PROMO_MS);
+  }
+  function renderPromo() {
+    const on = page === "dashboard" && state === "ready";
+    const box = $("promo");
+    if (!on) { box.hidden = true; clearInterval(promoTimer); promoTimer = null; return; }
+    const wasHidden = box.hidden;
+    box.hidden = false;
+    showPromo(promoIndex, wasHidden);
+    if (!promoTimer) startPromo();
+  }
+  $("promo").addEventListener("mouseenter", () => { promoPaused = true; });
+  $("promo").addEventListener("mouseleave", () => { promoPaused = false; });
+  $("promoDots").addEventListener("click", e => {
+    const b = e.target.closest("[data-promo]");
+    if (!b) return;
+    showPromo(Number(b.dataset.promo));
+    startPromo();
   });
 
   // ---------- Başlanğıc ----------
