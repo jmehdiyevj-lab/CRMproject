@@ -201,6 +201,8 @@ const CrmApi = (() => {
       rest("expenses?select=*,owner:profiles(email,full_name)&order=expense_date.desc.nullslast"),
     addExpense: (e) => rest("expenses?select=*,owner:profiles(email,full_name)", { method: "POST", body: e, headers: ret }).then(r => r[0]),
     addExpenses: (list) => rest("expenses?select=*,owner:profiles(email,full_name)", { method: "POST", body: list, headers: ret }),
+    updateExpense: (id, patch) =>
+      rest(`expenses?id=eq.${encodeURIComponent(id)}&select=*,owner:profiles(email,full_name)`, { method: "PATCH", body: patch, headers: ret }).then(r => r[0]),
     deleteExpense: (id) => rest(`expenses?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" })
   };
 

@@ -231,6 +231,9 @@
   .cat { background: #eef0f3; color: #5a6878; }
   select.status-select { border: none; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; padding-right: 6px; }
   select.status-select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  select.cat-select { border: 1px solid transparent; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; padding-right: 6px; }
+  select.cat-select:hover { border-color: #c9d3de; }
+  select.cat-select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 
   .icon-btn {
     border: 1px solid var(--border); background: #fff; border-radius: 7px;
@@ -494,6 +497,7 @@
       cat_utilities: "Kommunal", cat_software: "Proqram təminatı", cat_other: "Digər",
       nAdded: "Yeni müştəri əlavə olundu", nUpdated: "Müştəri məlumatları yeniləndi",
       nStatus: "Status dəyişdi", nExpAdded: "Xərc əlavə olundu", nExpDeleted: "Xərc silindi",
+      nCat: "Kateqoriya dəyişdi", changeCat: "Kateqoriyanı dəyiş",
       nSamples: "Nümunə məlumatlar əlavə olundu", expensesWord: "xərc",
       eSave: "Yadda saxlamaq alınmadı", eLoad: "Məlumatları yükləmək alınmadı",
       eNetwork: "Serverə qoşulmaq alınmadı. İnternet bağlantısını yoxlayın.",
@@ -546,6 +550,7 @@
       cat_utilities: "Utilities", cat_software: "Software", cat_other: "Other",
       nAdded: "New customer added", nUpdated: "Customer details updated",
       nStatus: "Status changed", nExpAdded: "Expense added", nExpDeleted: "Expense deleted",
+      nCat: "Category changed", changeCat: "Change category",
       nSamples: "Sample data added", expensesWord: "expenses",
       eSave: "Couldn't save", eLoad: "Couldn't load data",
       eNetwork: "Couldn't reach the server. Check your internet connection.",
@@ -779,7 +784,9 @@
     const before = 3 + (showOwner ? 1 : 0);
     const body = rows.length ? rows.map(({ e, i }) => `<tr>
         <td>${esc(e.desc)}</td>
-        <td><span class="badge cat">${t["cat_" + e.cat]}</span></td>
+        <td><select class="badge cat cat-select" data-exp-index="${i}" title="${t.changeCat}">
+          ${CATEGORIES.map(k => `<option value="${k}"${k === e.cat ? " selected" : ""}>${t["cat_" + k]}</option>`).join("")}
+        </select></td>
         ${showOwner ? ownerCell(e) : ""}
         <td class="nw">${esc(fmtDate(e.date))}</td>
         <td class="num">${money(e.amount)}</td>
@@ -1068,6 +1075,26 @@
   });
   cFields.forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") saveCustomer(); }));
   eFields.forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") saveExpense(); }));
+
+  // Xərcin kateqoriyasını dəyiş: bazaya yazılır, panel dərhal yenidən hesablanır
+  $("workArea").addEventListener("change", async e => {
+    const sel = e.target.closest("select.cat-select");
+    if (!sel) return;
+    const x = expenses[Number(sel.dataset.expIndex)];
+    if (!x || !CATEGORIES.includes(sel.value) || sel.value === x.cat) return;
+    const t = texts[lang];
+    const before = x.cat;
+    x.cat = sel.value;
+    render();
+    try {
+      await CrmApi.db.updateExpense(x.id, { category: x.cat });
+      notify(t.nCat, `${x.desc} → ${t["cat_" + x.cat]} · ${money(x.amount)}`, "info");
+    } catch (err) {
+      x.cat = before;   // geri qaytar
+      render();
+      failed(err);
+    }
+  });
 
   // Statusu dəyişəndə rəqəmlər dərhal yenidən hesablanır və bazaya yazılır
   $("workArea").addEventListener("change", async e => {
