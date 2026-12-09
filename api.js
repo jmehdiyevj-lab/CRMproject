@@ -70,6 +70,11 @@ const CrmApi = (() => {
     if (!res.ok) {
       const msg = (data && (data.error_description || data.msg || data.message || data.error)) || res.statusText;
       const code = (data && (data.error_code || data.code || data.error)) || String(res.status);
+      // Serverdə artıq olmayan və ya etibarsız sessiya: yerli sessiyanı sil, giriş səhifəsinə yönləndirilsin
+      if (token && /^(session_not_found|bad_jwt|refresh_token_not_found|user_not_found)$/.test(String(code))) {
+        writeSession(null);
+        throw new ApiError("no_session", 401, "no_session");
+      }
       throw new ApiError(String(msg), res.status, String(code));
     }
     return data;
@@ -113,7 +118,13 @@ const CrmApi = (() => {
   async function validToken() {
     let s = readSession();
     if (!s) return null;
-    if (!s.expires_at || s.expires_at - 60 < Date.now() / 1000) s = await refresh();
+    if (!s.expires_at || s.expires_at - 60 < Date.now() / 1000) {
+      try { s = await refresh(); }
+      catch (e) {
+        if (e.code === "network") throw e;
+        s = null;   // yenilənmə rədd edildi: sessiya artıq etibarsızdır
+      }
+    }
     return s ? s.access_token : null;
   }
 
