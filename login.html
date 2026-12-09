@@ -79,24 +79,9 @@
   @keyframes moneyFlow { from { transform: translateY(0); } to { transform: translateY(-240px); } }
   @media (prefers-reduced-motion: reduce) { .money-flow::before { animation: none; } }
 
-  .brand h2 { font-size: 21px; margin: 34px 0 10px; line-height: 1.35; }
+  .brand h2 { font-size: 24px; margin: 0 0 12px; line-height: 1.35; }
   .brand p { color: var(--muted); font-size: 14px; line-height: 1.6; }
-  .features { list-style: none; margin-top: 28px; display: flex; flex-direction: column; gap: 14px; }
-  .features li { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; }
-  .features .ic {
-    width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    background: var(--panel); border: 1px solid var(--border); color: var(--accent-dark);
-  }
-  .features svg { width: 16px; height: 16px; }
-  .features b { display: block; font-weight: 600; }
-  .features span.sub { color: var(--muted); font-size: 13px; }
-  .chips { margin-top: auto; padding-top: 28px; display: flex; gap: 8px; flex-wrap: wrap; }
-  .chip { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
-  .chip.g { background: #cdebd6; color: var(--green-text); }
-  .chip.b { background: #cfe4f7; color: #3473ad; }
-  .chip.y { background: #f8e6b3; color: var(--yellow-text); }
-  .chip.r { background: #f6d2d2; color: var(--red-text); }
+  .brand-copy { margin: auto 0; padding: 24px 0; }
 
   /* Sağ: forma */
   .forms { flex: 1; padding: 40px 44px; display: flex; flex-direction: column; justify-content: center; }
@@ -168,7 +153,7 @@
 </head>
 <body>
   <div class="top">
-    <button class="btn" id="langBtn"></button>
+    <div id="langPick"></div>
   </div>
 
   <div class="wrap">
@@ -181,21 +166,9 @@
           </div>
           <span>Biz<b>Flow</b></span>
         </div>
-        <h2 data-i18n="brandTitle"></h2>
-        <p data-i18n="brandText"></p>
-        <ul class="features">
-          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/></svg></div>
-            <div><b data-i18n="f1"></b><span class="sub" data-i18n="f1s"></span></div></li>
-          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l2.5 12h11L21 7H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg></div>
-            <div><b data-i18n="f2"></b><span class="sub" data-i18n="f2s"></span></div></li>
-          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/></svg></div>
-            <div><b data-i18n="f3"></b><span class="sub" data-i18n="f3s"></span></div></li>
-        </ul>
-        <div class="chips">
-          <span class="chip g" data-i18n="st_active"></span>
-          <span class="chip b" data-i18n="st_inprogress"></span>
-          <span class="chip y" data-i18n="st_pending"></span>
-          <span class="chip r" data-i18n="st_inactive"></span>
+        <div class="brand-copy">
+          <h2 data-i18n="brandTitle"></h2>
+          <p data-i18n="brandText"></p>
         </div>
       </aside>
 
@@ -320,6 +293,7 @@
   </div>
 
 
+<script src="lang.js"></script>
 <script src="api.js"></script>
 <script>
   // api.js tapılmasa səhifə boş qalmasın — aydın mesaj göstərilsin
@@ -414,6 +388,44 @@
       okResetSent: "If this email is registered, a reset link has been sent. Check your inbox (and spam folder).",
       okReset: "Password updated. Opening the CRM...",
       okLogin: "Signed in. Opening the CRM..."
+    },
+    ru: {
+      brandTitle: "Управляйте клиентами, продажами и финансами в одном месте",
+      brandText: "Простая и понятная CRM, которая облегчает ежедневную работу.",
+      loginTitle: "Добро пожаловать", loginLead: "Войдите в аккаунт, чтобы продолжить.",
+      email: "Эл. почта", password: "Пароль", emailPh: "name@company.az", passPh: "Введите пароль",
+      remember: "Запомнить меня", forgot: "Забыли пароль?", loginBtn: "Войти",
+      noAccount: "Нет аккаунта?", registerLink: "Зарегистрируйтесь",
+      regTitle: "Регистрация", regLead: "Создайте новый аккаунт — это займёт минуту.",
+      fullName: "Имя и фамилия", namePh: "Например, Эльвин Мамедов",
+      newPassPh: "Не менее 8 символов", confirmPass: "Повторите пароль", confirmPh: "Введите пароль ещё раз",
+      passHint: "Не менее 8 символов; используйте буквы и цифры.",
+      regBtn: "Создать аккаунт", haveAccount: "Уже есть аккаунт?", loginLink: "Войдите",
+      forgotTitle: "Восстановление пароля", backToLogin: "Назад ко входу",
+      forgotLead1: "Укажите эл. почту, с которой вы регистрировались, — мы пришлём ссылку для смены пароля.",
+      sendLink: "Отправить ссылку",
+      resetTitle: "Новый пароль", forgotLead2: "Задайте новый пароль для аккаунта.",
+      newPass: "Новый пароль", savePass: "Обновить пароль",
+      showPass: "Показать пароль", hidePass: "Скрыть пароль",
+      wait: "Подождите...",
+      eEmail: "Введите корректный адрес эл. почты.",
+      ePass: "Введите пароль.",
+      eName: "Укажите имя и фамилию.",
+      eWeak: "Пароль должен содержать не менее 8 символов, буквы и цифры.",
+      eMatch: "Пароли не совпадают.",
+      eLogin: "Неверная эл. почта или пароль.",
+      eNotConfirmed: "Эл. почта ещё не подтверждена. Перейдите по ссылке из письма.",
+      eExists: "Аккаунт с этой эл. почтой уже существует. Войдите или восстановите пароль.",
+      eRate: "Слишком много попыток. Повторите через несколько минут.",
+      eNetwork: "Не удалось подключиться к серверу. Проверьте интернет-соединение.",
+      eLinkExpired: "Срок действия ссылки истёк или она неверна. Запросите новую.",
+      eGeneric: "Произошла ошибка: ",
+      eConfig: "База данных не подключена: файл api.js должен лежать рядом с index.html и содержать SUPABASE_URL и SUPABASE_ANON_KEY.",
+      okConfirmSent: "Аккаунт создан! Ссылка для подтверждения отправлена на вашу почту — войдите после перехода по ней.",
+      okConfirmed: "Эл. почта подтверждена. Открываем CRM...",
+      okResetSent: "Если эта почта зарегистрирована, мы отправили ссылку для смены пароля. Проверьте входящие (и папку «Спам»).",
+      okReset: "Пароль обновлён. Открываем CRM...",
+      okLogin: "Вход выполнен. Открываем CRM..."
     }
   };
 
@@ -422,8 +434,7 @@
   // E-poçtdakı linklər bu səhifəyə qayıdır
   const HERE = location.href.split("#")[0].split("?")[0];
 
-  let lang = "az";
-  try { if (localStorage.getItem("simpleCrmLang") === "en") lang = "en"; } catch (e) {}
+  let lang = BizLang.load();
   let view = "login";
 
   // ---------- Köməkçilər ----------
@@ -493,7 +504,7 @@
     document.title = titles[view] + " — BizFlow";
     document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = tx[el.dataset.i18n]);
     document.querySelectorAll("[data-ph]").forEach(el => el.placeholder = tx[el.dataset.ph]);
-    $("langBtn").textContent = tx.lang;
+    langPicker.set(lang);
     document.querySelectorAll(".toggle-pass").forEach(b => {
       const shown = $(b.dataset.target).type === "text";
       b.innerHTML = shown ? eyeOff : eyeOpen;
@@ -593,11 +604,7 @@
   }
 
   // ---------- Hadisələr ----------
-  $("langBtn").addEventListener("click", () => {
-    lang = lang === "az" ? "en" : "az";
-    try { localStorage.setItem("simpleCrmLang", lang); } catch (e) {}
-    render();
-  });
+  const langPicker = BizLang.mount($("langPick"), lang, c => { lang = c; render(); });
   document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
   document.querySelectorAll(".toggle-pass").forEach(b => b.addEventListener("click", () => {
     const inp = $(b.dataset.target);

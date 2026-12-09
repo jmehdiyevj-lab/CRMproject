@@ -335,7 +335,7 @@
         <button class="btn" id="bellBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
         </button>
-        <button class="btn" id="langBtn"></button>
+        <div id="langPick"></div>
         <button class="btn btn-primary" id="addBtn">+ <span data-i18n="addCustomer"></span></button>
         <div class="user" id="userBox" hidden>
           <div class="avatar" id="userAvatar"></div>
@@ -447,6 +447,7 @@
 
 <div class="toasts" id="toasts"></div>
 
+<script src="lang.js"></script>
 <script src="api.js"></script>
 <script>
   // api.js tapılmasa səhifə boş qalmasın — aydın mesaj göstərilsin
@@ -561,6 +562,59 @@
       bellOff: "Turn on browser notifications", bellOn: "Browser notifications are on",
       nEnabled: "Notifications enabled", nEnabledMsg: "You'll get a system notification about changes.",
       nBlocked: "Notification permission not granted", nBlockedMsg: "Browser notifications don't work on this page or are blocked. In-page notifications will keep working."
+    },
+    ru: {
+      tagline: "Пульс бизнеса, поток доходов",
+      adTag: "Реклама", adTitle: "Это место — для вашего бренда",
+      adText: "Покажите свою компанию владельцам бизнеса, которые каждый день заходят в BizFlow.",
+      adCta: "Разместить рекламу →",
+      credits: "© 2026 <b>BizFlow</b> · Cəmil Mehdiyev. Проект создан с помощью <b>Claude</b> (ИИ от Anthropic); код хранится на <b>GitHub</b>, сайт работает на <b>Vercel</b>, данные защищены в базе <b>Supabase</b>.",
+      promo: [
+        ["🚀", "О BizFlow", "<b>BizFlow</b> создан 9 декабря 2026 года."],
+        ["👤", "Автор", "Проект разработан <b>Cəmil Mehdiyev</b>."],
+        ["💼", "Для чего?", "BizFlow помогает малому и среднему бизнесу вести клиентов, продажи и расходы в одном месте."],
+        ["📈", "Решения на основе цифр", "Как только меняется статус клиента, продажи, ожидаемый доход и прибыль пересчитываются автоматически."],
+        ["☁️", "Доступ отовсюду", "Ваши данные хранятся в защищённой облачной базе и открываются на любом устройстве."]
+      ],
+      dashboard: "Панель", customers: "Клиенты", sales: "Продажи", finance: "Финансы",
+      addCustomer: "Добавить клиента", editCustomer: "Изменить клиента",
+      name: "Имя и фамилия", phone: "Телефон", email: "Эл. почта", company: "Компания", workplace: "Должность",
+      date: "Дата", status: "Статус", amount: "Сумма", amountAzn: "Сумма (₼)", owner: "Владелец",
+      cancel: "Отмена", save: "Сохранить", close: "Закрыть", logout: "Выход",
+      edit: "Изменить", del: "Удалить", sure: "Уверены?", actions: "Действия", wait: "Подождите...",
+      nameRequired: "Укажите имя и фамилию.",
+      amountInvalid: "Сумма должна быть числом не меньше 0.",
+      descRequired: "Укажите описание.",
+      st_active: "Активный", st_pending: "В ожидании", st_inprogress: "В процессе", st_inactive: "Неактивный",
+      changeStatus: "Изменить статус", total: "Итого",
+      search: "Поиск...", noResults: "Ничего не найдено.",
+      empty: "Данных пока нет.",
+      loading: "Загрузка данных...",
+      emptyStart: "В базе пока нет клиентов и расходов. Добавьте клиента или начните с примеров.",
+      addSamples: "Добавить примеры",
+      kSales: "Продажи (активные)", kExpected: "Ожидаемый доход", kExpenses: "Расходы", kProfit: "Прибыль",
+      kSalesSub: "Сумма активных клиентов", kExpectedSub: "В процессе + в ожидании",
+      kExpensesSub: "Все расходы", kProfitSub: "Продажи − расходы",
+      customersCount: "клиентов",
+      salesByStatus: "Продажи по статусам", expensesByCat: "Расходы по категориям",
+      salesNote: "В продажи входят только активные клиенты",
+      lost: "Потерянные (неактивные)",
+      expensesList: "Список расходов", addExpense: "Добавить расход",
+      description: "Описание", category: "Категория",
+      cat_rent: "Аренда", cat_salary: "Зарплата", cat_marketing: "Маркетинг",
+      cat_utilities: "Коммунальные", cat_software: "Программы", cat_other: "Прочее",
+      nAdded: "Клиент добавлен", nUpdated: "Данные клиента обновлены",
+      nStatus: "Статус изменён", nExpAdded: "Расход добавлен", nExpDeleted: "Расход удалён",
+      nCat: "Категория изменена", changeCat: "Изменить категорию", viewOnly: "Только просмотр",
+      nSamples: "Примеры добавлены", expensesWord: "расходов",
+      eSave: "Не удалось сохранить", eLoad: "Не удалось загрузить данные",
+      eNetwork: "Не удалось подключиться к серверу. Проверьте интернет-соединение.",
+      eConfig: "База данных не подключена: файл api.js должен лежать рядом с index.html и содержать SUPABASE_URL и SUPABASE_ANON_KEY.",
+      ePreview: "Это окно предпросмотра. Чтобы работать с CRM, откройте сайт в браузере и войдите.",
+      retry: "Обновить",
+      bellOff: "Включить уведомления браузера", bellOn: "Уведомления браузера включены",
+      nEnabled: "Уведомления включены", nEnabledMsg: "Вы будете получать системные уведомления об изменениях.",
+      nBlocked: "Разрешение на уведомления не получено", nBlockedMsg: "Уведомления браузера не работают на этой странице или заблокированы. Уведомления внутри страницы продолжат работать."
     }
   };
 
@@ -602,8 +656,7 @@
   ];
 
   // ---------- Vəziyyət ----------
-  let lang = "az";
-  try { if (localStorage.getItem("simpleCrmLang") === "en") lang = "en"; } catch (e) {}
+  let lang = BizLang.load();
   let page = "dashboard";
   let state = "loading";          // loading | ready | error | config | preview
   let loadError = "";
@@ -824,7 +877,7 @@
     $("eCat").innerHTML = CATEGORIES.map(k => `<option value="${k}">${t["cat_" + k]}</option>`).join("");
     if (keepStatus) $("cStatus").value = keepStatus;
     if (keepCat) $("eCat").value = keepCat;
-    $("langBtn").textContent = t.lang;
+    langPicker.set(lang);
     $("pageTitle").textContent = t[page];
     $("searchInput").placeholder = t.search;
     const on = sysNotifyOn();
@@ -1066,11 +1119,7 @@
   document.querySelectorAll(".menu button").forEach(b =>
     b.addEventListener("click", () => { page = b.dataset.page; pendingDelete = null; render(); }));
 
-  $("langBtn").addEventListener("click", () => {
-    lang = lang === "az" ? "en" : "az";
-    try { localStorage.setItem("simpleCrmLang", lang); } catch (e) {}
-    render();
-  });
+  const langPicker = BizLang.mount($("langPick"), lang, c => { lang = c; render(); });
   $("addBtn").addEventListener("click", () => openCustomer(null));
   $("saveBtn").addEventListener("click", saveCustomer);
   $("saveExpBtn").addEventListener("click", saveExpense);
