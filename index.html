@@ -121,6 +121,7 @@
     color: var(--accent-dark); font-weight: 700; font-size: 14px;
     display: flex; align-items: center; justify-content: center; cursor: default;
   }
+  .role-badge.viewer { background: #f1f4f8; color: var(--muted); border-color: var(--border); }
   .role-badge {
     font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
     background: var(--accent-soft); color: var(--accent-dark); border: 1px solid #bcd9f2;
@@ -497,7 +498,7 @@
       cat_utilities: "Kommunal", cat_software: "Proqram təminatı", cat_other: "Digər",
       nAdded: "Yeni müştəri əlavə olundu", nUpdated: "Müştəri məlumatları yeniləndi",
       nStatus: "Status dəyişdi", nExpAdded: "Xərc əlavə olundu", nExpDeleted: "Xərc silindi",
-      nCat: "Kateqoriya dəyişdi", changeCat: "Kateqoriyanı dəyiş",
+      nCat: "Kateqoriya dəyişdi", changeCat: "Kateqoriyanı dəyiş", viewOnly: "Yalnız baxış",
       nSamples: "Nümunə məlumatlar əlavə olundu", expensesWord: "xərc",
       eSave: "Yadda saxlamaq alınmadı", eLoad: "Məlumatları yükləmək alınmadı",
       eNetwork: "Serverə qoşulmaq alınmadı. İnternet bağlantısını yoxlayın.",
@@ -550,7 +551,7 @@
       cat_utilities: "Utilities", cat_software: "Software", cat_other: "Other",
       nAdded: "New customer added", nUpdated: "Customer details updated",
       nStatus: "Status changed", nExpAdded: "Expense added", nExpDeleted: "Expense deleted",
-      nCat: "Category changed", changeCat: "Change category",
+      nCat: "Category changed", changeCat: "Change category", viewOnly: "View only",
       nSamples: "Sample data added", expensesWord: "expenses",
       eSave: "Couldn't save", eLoad: "Couldn't load data",
       eNetwork: "Couldn't reach the server. Check your internet connection.",
@@ -610,6 +611,8 @@
   let customers = [];
   let expenses = [];
   const isAdmin = () => !!me && me.role === "admin";
+  // Yalnız admin dəyişiklik edə bilər; digər istifadəçilər baxış rejimindədir (bazada da belə qorunur)
+  const canEdit = () => isAdmin();
 
   // Bazadakı sətri səhifənin formatına çevir
   const fromDbCustomer = (r) => ({
@@ -739,6 +742,7 @@
   }
 
   function statusSelect(t, c, i) {
+    if (!canEdit()) return `<span class="badge st-${c.status}">${t["st_" + c.status]}</span>`;
     return `<select class="badge status-select st-${c.status}" data-index="${i}" title="${t.changeStatus}">
       ${STATUSES.map(s => `<option value="${s}"${s === c.status ? " selected" : ""}>${t["st_" + s]}</option>`).join("")}
     </select>`;
@@ -751,7 +755,8 @@
       .filter(({ c }) => matches([c.name, c.company, c.workplace, c.phone, c.email, c.amount, t["st_" + c.status], c.ownerName, c.ownerEmail]));
     if (compact) rows.sort((a, b) => b.c.amount - a.c.amount);
     const before = compact ? 3 : 6 + (showOwner ? 1 : 0);   // sütunlar "Məbləğ"dən əvvəl
-    const cols = before + 3;
+    const edit = canEdit();
+    const cols = before + (edit ? 3 : 2);
     const body = rows.length ? rows.map(({ c, i }) => `<tr>
         <td>${esc(c.name)}</td><td>${esc(c.company)}</td>
         ${compact ? "" : `<td>${esc(c.workplace)}</td><td class="nw">${esc(c.phone)}</td><td>${esc(c.email)}</td>`}
@@ -759,8 +764,8 @@
         <td class="nw">${esc(fmtDate(c.date))}</td>
         <td class="num">${money(c.amount)}</td>
         <td class="nw">${statusSelect(t, c, i)}</td>
-        <td class="nw"><button class="icon-btn" data-edit="${i}" title="${t.editCustomer}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>${t.edit}</button></td>
+        ${edit ? `<td class="nw"><button class="icon-btn" data-edit="${i}" title="${t.editCustomer}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>${t.edit}</button></td>` : ""}
       </tr>`).join("")
       : `<tr><td colspan="${cols}" class="no-results">${customers.length ? t.noResults : t.empty}</td></tr>`;
     return `<div class="table-wrap"><table>
@@ -768,11 +773,11 @@
         <th>${t.name}</th><th>${t.company}</th>
         ${compact ? "" : `<th>${t.workplace}</th><th>${t.phone}</th><th>${t.email}</th>`}
         ${showOwner ? `<th>${t.owner}</th>` : ""}
-        <th>${t.date}</th><th class="num">${t.amount}</th><th>${t.status}</th><th>${t.actions}</th>
+        <th>${t.date}</th><th class="num">${t.amount}</th><th>${t.status}</th>${edit ? `<th>${t.actions}</th>` : ""}
       </tr></thead>
       <tbody>${body}</tbody>
       ${rows.length ? `<tfoot><tr><td colspan="${before}">${t.total} (${rows.length})</td>
-        <td class="num">${money(sum(rows.map(r => r.c)))}</td><td colspan="2"></td></tr></tfoot>` : ""}
+        <td class="num">${money(sum(rows.map(r => r.c)))}</td><td colspan="${edit ? 2 : 1}"></td></tr></tfoot>` : ""}
     </table></div>`;
   }
 
@@ -782,22 +787,23 @@
       .filter(({ e }) => matches([e.desc, t["cat_" + e.cat], e.amount, e.ownerName, e.ownerEmail]))
       .sort((a, b) => (b.e.date || "").localeCompare(a.e.date || ""));
     const before = 3 + (showOwner ? 1 : 0);
+    const edit = canEdit();
     const body = rows.length ? rows.map(({ e, i }) => `<tr>
         <td>${esc(e.desc)}</td>
-        <td><select class="badge cat cat-select" data-exp-index="${i}" title="${t.changeCat}">
+        <td>${edit ? `<select class="badge cat cat-select" data-exp-index="${i}" title="${t.changeCat}">
           ${CATEGORIES.map(k => `<option value="${k}"${k === e.cat ? " selected" : ""}>${t["cat_" + k]}</option>`).join("")}
-        </select></td>
+        </select>` : `<span class="badge cat">${t["cat_" + e.cat]}</span>`}</td>
         ${showOwner ? ownerCell(e) : ""}
         <td class="nw">${esc(fmtDate(e.date))}</td>
         <td class="num">${money(e.amount)}</td>
-        <td class="nw"><button class="icon-btn danger${pendingDelete === e.id ? " confirm" : ""}" data-del-exp="${i}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>${pendingDelete === e.id ? t.sure : t.del}</span></button></td>
+        ${edit ? `<td class="nw"><button class="icon-btn danger${pendingDelete === e.id ? " confirm" : ""}" data-del-exp="${i}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>${pendingDelete === e.id ? t.sure : t.del}</span></button></td>` : ""}
       </tr>`).join("")
-      : `<tr><td colspan="${before + 2}" class="no-results">${expenses.length ? t.noResults : t.empty}</td></tr>`;
+      : `<tr><td colspan="${before + (edit ? 2 : 1)}" class="no-results">${expenses.length ? t.noResults : t.empty}</td></tr>`;
     return `<div class="table-wrap"><table>
-      <thead><tr><th>${t.description}</th><th>${t.category}</th>${showOwner ? `<th>${t.owner}</th>` : ""}<th>${t.date}</th><th class="num">${t.amount}</th><th>${t.actions}</th></tr></thead>
+      <thead><tr><th>${t.description}</th><th>${t.category}</th>${showOwner ? `<th>${t.owner}</th>` : ""}<th>${t.date}</th><th class="num">${t.amount}</th>${edit ? `<th>${t.actions}</th>` : ""}</tr></thead>
       <tbody>${body}</tbody>
-      ${rows.length ? `<tfoot><tr><td colspan="${before}">${t.total} (${rows.length})</td><td class="num">${money(sum(rows.map(r => r.e)))}</td><td></td></tr></tfoot>` : ""}
+      ${rows.length ? `<tfoot><tr><td colspan="${before}">${t.total} (${rows.length})</td><td class="num">${money(sum(rows.map(r => r.e)))}</td>${edit ? "<td></td>" : ""}</tr></tfoot>` : ""}
     </table></div>`;
   }
 
@@ -825,6 +831,7 @@
     $("bellBtn").title = on ? t.bellOn : t.bellOff;
     $("bellBtn").classList.toggle("btn-primary", on);
     $("addBtn").disabled = state !== "ready";
+    $("addBtn").hidden = state === "ready" && !canEdit();
     document.querySelectorAll(".menu button").forEach(b => b.classList.toggle("active", b.dataset.page === page));
     renderUser();
     renderPromo();
@@ -838,7 +845,7 @@
     else if (state === "error") html = statusScreen(`${t.eLoad}. ${loadError}`, true);
     else {
       const T = totals();
-      const startHint = !customers.length && !expenses.length
+      const startHint = canEdit() && !customers.length && !expenses.length
         ? `<div class="msg-box">${t.emptyStart}
              <button class="btn" id="samplesBtn">${t.addSamples}</button></div>` : "";
       if (page === "dashboard") {
@@ -854,7 +861,7 @@
         html = kpis(t, T)
           + `<div class="panels">${expensesPanel(t, T)}</div>`
           + `<div class="section-title"><span>${t.expensesList}</span>
-               <button class="btn btn-primary" id="addExpBtn">+ ${t.addExpense}</button></div>`
+               ${canEdit() ? `<button class="btn btn-primary" id="addExpBtn">+ ${t.addExpense}</button>` : ""}</div>`
           + expensesTable(t);
       }
     }
@@ -867,7 +874,9 @@
     const who = String(me.full_name || me.email || "?");
     $("userAvatar").textContent = who.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
     $("userAvatar").title = `${who} (${me.email})`;
-    $("roleBadge").hidden = !isAdmin();
+    $("roleBadge").hidden = false;
+    $("roleBadge").textContent = isAdmin() ? "Admin" : texts[lang].viewOnly;
+    $("roleBadge").classList.toggle("viewer", !isAdmin());
   }
 
   // ---------- Bildirişlər ----------
@@ -925,7 +934,7 @@
   function closeOverlay(id) { $(id).classList.remove("open"); }
 
   function openCustomer(index) {
-    if (state !== "ready") return;
+    if (state !== "ready" || !canEdit()) return;
     editIndex = Number.isInteger(index) && customers[index] ? index : null;
     const t = texts[lang];
     cFields.forEach(id => $(id).classList.remove("invalid"));
@@ -996,6 +1005,7 @@
   }
 
   function openExpense() {
+    if (!canEdit()) return;
     eFields.forEach(id => { $(id).value = ""; $(id).classList.remove("invalid"); });
     $("eDate").value = today();
     $("eCat").value = "other";

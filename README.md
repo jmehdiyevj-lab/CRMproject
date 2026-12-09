@@ -55,12 +55,11 @@ GitHub Pages bir-iki dəqiqəyə yenilənir.
 
 ## Kim nəyi görür
 
-- **Adi istifadəçi** yalnız öz əlavə etdiyi müştəri və xərcləri görür, dəyişir və silir.
-- **Admin** bütün istifadəçilərin məlumatlarını görür; cədvəllərdə **Sahibi** sütunu çıxır.
+- **Admin** (`admin_emails` cədvəlindəki e-poçt, hazırda jmehdiyevj@gmail.com): müştəri və xərc əlavə edir, dəyişir, silir.
+- **Qeydiyyatdan keçən digər istifadəçilər**: bütün göstəricilərə, müştərilərə və xərclərə **yalnız baxa** bilər — əlavə, dəyişiklik və silmə mümkün deyil. Yuxarıda "Yalnız baxış" nişanı görünür.
 - Daxil olmamış ziyarətçi heç nə görə bilməz.
-- Bu qaydalar brauzerdə yox, **verilənlər bazasının özündə** (Row Level Security) yoxlanılır.
-- Admin rolu yalnız `admin_emails` cədvəlindəki e-poçtlara və yalnız e-poçt təsdiqləndikdən sonra verilir.
-  Yeni admin əlavə etmək üçün SQL Editor-da:
+- Bu qaydalar brauzerdə yox, **verilənlər bazasının özündə** (Row Level Security) yoxlanılır — bax `database/002_viewers_read_only.sql`.
+- Yeni admin əlavə etmək üçün SQL Editor-da:
   ```sql
   insert into admin_emails (email) values ('yeni-admin@example.com');
   update profiles set role = 'admin' where email = 'yeni-admin@example.com';

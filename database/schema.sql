@@ -107,7 +107,7 @@ create trigger customers_touch before update on public.customers
   for each row execute function public.touch_updated_at();
 
 -- ---------- 4. Giriş qaydaları (Row Level Security) ----------
--- Hər istifadəçi yalnız öz məlumatını görür və dəyişir; admin hamısını.
+-- Admin hər şeyi idarə edir; digər istifadəçilər yalnız baxır.
 alter table public.profiles     enable row level security;
 alter table public.admin_emails enable row level security;  -- heç bir siyasət yoxdur = brauzerdən əlçatmazdır
 alter table public.customers    enable row level security;
@@ -119,47 +119,26 @@ create policy "profiles: read own or admin" on public.profiles
   using (id = auth.uid() or public.is_admin());
 -- Profillər üçün update/insert siyasəti yoxdur: istifadəçi öz rolunu dəyişə bilməz.
 
+-- Daxil olan hər kəs baxa bilər; əlavə etmək, dəyişmək və silmək yalnız admin üçündür.
 drop policy if exists "customers: read" on public.customers;
-create policy "customers: read" on public.customers
-  for select to authenticated
-  using (owner_id = auth.uid() or public.is_admin());
-
 drop policy if exists "customers: insert own" on public.customers;
-create policy "customers: insert own" on public.customers
-  for insert to authenticated
-  with check (owner_id = auth.uid());
-
+drop policy if exists "customers: insert admin" on public.customers;
 drop policy if exists "customers: update" on public.customers;
-create policy "customers: update" on public.customers
-  for update to authenticated
-  using (owner_id = auth.uid() or public.is_admin())
-  with check (owner_id = auth.uid() or public.is_admin());
-
 drop policy if exists "customers: delete" on public.customers;
-create policy "customers: delete" on public.customers
-  for delete to authenticated
-  using (owner_id = auth.uid() or public.is_admin());
+create policy "customers: read" on public.customers for select to authenticated using (true);
+create policy "customers: insert admin" on public.customers for insert to authenticated with check (public.is_admin() and owner_id = auth.uid());
+create policy "customers: update" on public.customers for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "customers: delete" on public.customers for delete to authenticated using (public.is_admin());
 
 drop policy if exists "expenses: read" on public.expenses;
-create policy "expenses: read" on public.expenses
-  for select to authenticated
-  using (owner_id = auth.uid() or public.is_admin());
-
 drop policy if exists "expenses: insert own" on public.expenses;
-create policy "expenses: insert own" on public.expenses
-  for insert to authenticated
-  with check (owner_id = auth.uid());
-
+drop policy if exists "expenses: insert admin" on public.expenses;
 drop policy if exists "expenses: update" on public.expenses;
-create policy "expenses: update" on public.expenses
-  for update to authenticated
-  using (owner_id = auth.uid() or public.is_admin())
-  with check (owner_id = auth.uid() or public.is_admin());
-
 drop policy if exists "expenses: delete" on public.expenses;
-create policy "expenses: delete" on public.expenses
-  for delete to authenticated
-  using (owner_id = auth.uid() or public.is_admin());
+create policy "expenses: read" on public.expenses for select to authenticated using (true);
+create policy "expenses: insert admin" on public.expenses for insert to authenticated with check (public.is_admin() and owner_id = auth.uid());
+create policy "expenses: update" on public.expenses for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy "expenses: delete" on public.expenses for delete to authenticated using (public.is_admin());
 
 -- Anonim (daxil olmamış) istifadəçilər heç nəyə toxuna bilməz
 revoke all on public.customers, public.expenses, public.profiles, public.admin_emails from anon;
