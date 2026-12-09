@@ -361,6 +361,12 @@
 
 <script src="api.js"></script>
 <script>
+  // api.js tapılmasa səhifə boş qalmasın — aydın mesaj göstərilsin
+  if (typeof CrmApi === "undefined") {
+    window.CrmApi = { isConfigured: () => false, readSession: () => null, sessionFromUrlHash: () => null };
+  }
+</script>
+<script>
   const texts = {
     az: {
       dashboard: "Dashboard", customers: "Müştərilər", sales: "Satış", finance: "Maliyyə",
@@ -395,7 +401,7 @@
       nSamples: "Nümunə məlumatlar əlavə olundu", expensesWord: "xərc",
       eSave: "Yadda saxlamaq alınmadı", eLoad: "Məlumatları yükləmək alınmadı",
       eNetwork: "Serverə qoşulmaq alınmadı. İnternet bağlantısını yoxlayın.",
-      eConfig: "Verilənlər bazası qoşulmayıb: api.js faylında SUPABASE_URL və SUPABASE_ANON_KEY yazılmalıdır.",
+      eConfig: "Verilənlər bazası qoşulmayıb: api.js faylı index.html ilə eyni qovluqda olmalı və içində SUPABASE_URL və SUPABASE_ANON_KEY yazılmalıdır.",
       ePreview: "Bu önizləmə pəncərəsidir. CRM-i işlətmək üçün saytı brauzerdə açıb daxil olun.",
       retry: "Yenidən yüklə",
       bellOff: "Brauzer bildirişlərini aç", bellOn: "Brauzer bildirişləri açıqdır",
@@ -435,7 +441,7 @@
       nSamples: "Sample data added", expensesWord: "expenses",
       eSave: "Couldn't save", eLoad: "Couldn't load data",
       eNetwork: "Couldn't reach the server. Check your internet connection.",
-      eConfig: "Database not connected: set SUPABASE_URL and SUPABASE_ANON_KEY in api.js.",
+      eConfig: "Database not connected: api.js must be in the same folder as index.html, with SUPABASE_URL and SUPABASE_ANON_KEY filled in.",
       ePreview: "This is a preview window. Open the site in your browser and sign in to use the CRM.",
       retry: "Reload",
       bellOff: "Turn on browser notifications", bellOn: "Browser notifications are on",

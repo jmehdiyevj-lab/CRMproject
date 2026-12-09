@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giriş — Sadə CRM</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --panel: #ffffff;
+    --sidebar: #eef3f8;
+    --border: #e1e7ef;
+    --text: #2f3b4a;
+    --muted: #7a8899;
+    --accent: #5b9bd5;
+    --accent-soft: #e3effa;
+    --accent-dark: #3f80bd;
+    --green: #7cc495;  --green-bg: #eef8f1;  --green-text: #2f7a47;
+    --red: #e08b8b;    --red-bg: #fcefef;    --red-text: #b04848;
+    --yellow-bg: #fdf7e6; --yellow-text: #8f6a14;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .top {
+    display: flex; justify-content: flex-end; padding: 18px 24px;
+  }
+  .btn {
+    padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--text); font: inherit; font-size: 14px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { background: #f1f4f8; }
+  .btn-primary {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+    width: 100%; padding: 11px 16px; font-weight: 600; font-size: 15px;
+  }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-primary:disabled { opacity: .6; cursor: default; }
+
+  .wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px 16px 40px; }
+  .card {
+    display: flex; width: 900px; max-width: 100%;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 12px 40px rgba(30, 45, 65, 0.07);
+  }
+
+  /* Sol: brend paneli */
+  .brand {
+    width: 42%; background: var(--sidebar); border-right: 1px solid var(--border);
+    padding: 40px 34px; display: flex; flex-direction: column;
+  }
+  .logo { font-size: 24px; font-weight: 700; color: var(--accent-dark); display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 38px; height: 38px; border-radius: 10px; background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-mark svg { width: 22px; height: 22px; }
+  .brand h2 { font-size: 21px; margin: 34px 0 10px; line-height: 1.35; }
+  .brand p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .features { list-style: none; margin-top: 28px; display: flex; flex-direction: column; gap: 14px; }
+  .features li { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; }
+  .features .ic {
+    width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--panel); border: 1px solid var(--border); color: var(--accent-dark);
+  }
+  .features svg { width: 16px; height: 16px; }
+  .features b { display: block; font-weight: 600; }
+  .features span.sub { color: var(--muted); font-size: 13px; }
+  .chips { margin-top: auto; padding-top: 28px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+  .chip.g { background: #cdebd6; color: var(--green-text); }
+  .chip.b { background: #cfe4f7; color: #3473ad; }
+  .chip.y { background: #f8e6b3; color: var(--yellow-text); }
+  .chip.r { background: #f6d2d2; color: var(--red-text); }
+
+  /* Sağ: forma */
+  .forms { flex: 1; padding: 40px 44px; display: flex; flex-direction: column; justify-content: center; }
+  .view { display: none; animation: fadeUp .22s ease; }
+  .view.active { display: block; }
+  .view h1 { font-size: 22px; margin-bottom: 6px; }
+  .lead { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .input-wrap { position: relative; }
+  .input-wrap > svg {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    width: 17px; height: 17px; color: var(--muted); pointer-events: none;
+  }
+  .field input {
+    width: 100%; padding: 11px 12px 11px 38px; border: 1px solid var(--border);
+    border-radius: 8px; font: inherit; background: #f9fbfd;
+  }
+  .field input:focus { outline: none; border-color: var(--accent); background: #fff; }
+  .field input.invalid { border-color: #e39a9a; background: #fffafa; }
+  .toggle-pass {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    border: none; background: none; cursor: pointer; color: var(--muted);
+    width: 34px; height: 34px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  }
+  .toggle-pass:hover { background: #eef2f7; color: var(--text); }
+  .toggle-pass svg { width: 18px; height: 18px; }
+  .has-toggle input { padding-right: 44px; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .strength { display: flex; gap: 4px; margin-top: 8px; }
+  .strength i { flex: 1; height: 4px; border-radius: 99px; background: #eceff4; }
+  .strength.s1 i:nth-child(-n+1) { background: var(--red); }
+  .strength.s2 i:nth-child(-n+2) { background: #e8c25a; }
+  .strength.s3 i:nth-child(-n+3) { background: var(--accent); }
+  .strength.s4 i { background: var(--green); }
+
+  .row-between { display: flex; justify-content: space-between; align-items: center; margin: -2px 0 20px; font-size: 14px; }
+  .check { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text); }
+  .check input { width: 16px; height: 16px; accent-color: var(--accent); }
+  .link {
+    background: none; border: none; padding: 0; font: inherit; font-size: 14px;
+    color: var(--accent-dark); cursor: pointer; font-weight: 600;
+  }
+  .link:hover { text-decoration: underline; }
+  .switch { text-align: center; margin-top: 22px; font-size: 14px; color: var(--muted); }
+
+  .msg { display: none; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; line-height: 1.5; }
+  .msg.show { display: block; }
+  .msg.error { background: var(--red-bg); color: var(--red-text); border: 1px solid #efc0c0; }
+  .msg.success { background: var(--green-bg); color: var(--green-text); border: 1px solid #bfe3c9; }
+  .msg.info { background: var(--accent-soft); color: var(--accent-dark); border: 1px solid #bcd9f2; }
+
+  .back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 18px; }
+  .back svg { width: 16px; height: 16px; }
+  .steps { display: flex; gap: 6px; margin-bottom: 20px; }
+  .steps i { flex: 1; height: 4px; border-radius: 99px; background: #eceff4; }
+  .steps i.on { background: var(--accent); }
+
+  .demo-note { margin-top: 26px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.5; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 760px) {
+    .brand { display: none; }
+    .forms { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+  <div class="top">
+    <button class="btn" id="langBtn"></button>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <!-- Brend paneli -->
+      <aside class="brand">
+        <div class="logo">
+          <div class="logo-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.8-1.6-4.6-4-5.2"/></svg>
+          </div>
+          CRM
+        </div>
+        <h2 data-i18n="brandTitle"></h2>
+        <p data-i18n="brandText"></p>
+        <ul class="features">
+          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/></svg></div>
+            <div><b data-i18n="f1"></b><span class="sub" data-i18n="f1s"></span></div></li>
+          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l2.5 12h11L21 7H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg></div>
+            <div><b data-i18n="f2"></b><span class="sub" data-i18n="f2s"></span></div></li>
+          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/></svg></div>
+            <div><b data-i18n="f3"></b><span class="sub" data-i18n="f3s"></span></div></li>
+        </ul>
+        <div class="chips">
+          <span class="chip g" data-i18n="st_active"></span>
+          <span class="chip b" data-i18n="st_inprogress"></span>
+          <span class="chip y" data-i18n="st_pending"></span>
+          <span class="chip r" data-i18n="st_inactive"></span>
+        </div>
+      </aside>
+
+      <section class="forms">
+        <div class="msg error" id="configMsg"></div>
+
+        <!-- GİRİŞ -->
+        <div class="view active" id="view-login">
+          <h1 data-i18n="loginTitle"></h1>
+          <p class="lead" data-i18n="loginLead"></p>
+          <div class="msg" id="loginMsg"></div>
+          <div class="field">
+            <label data-i18n="email" for="lEmail"></label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <input id="lEmail" type="email" autocomplete="username" data-ph="emailPh">
+            </div>
+          </div>
+          <div class="field">
+            <label data-i18n="password" for="lPass"></label>
+            <div class="input-wrap has-toggle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input id="lPass" type="password" autocomplete="current-password" data-ph="passPh">
+              <button type="button" class="toggle-pass" data-target="lPass"></button>
+            </div>
+          </div>
+          <div class="row-between">
+            <label class="check"><input type="checkbox" id="lRemember" checked> <span data-i18n="remember"></span></label>
+            <button type="button" class="link" data-go="forgot" data-i18n="forgot"></button>
+          </div>
+          <button class="btn btn-primary" id="loginBtn" data-i18n="loginBtn"></button>
+          <p class="switch"><span data-i18n="noAccount"></span> <button type="button" class="link" data-go="register" data-i18n="registerLink"></button></p>
+        </div>
+
+        <!-- QEYDİYYAT -->
+        <div class="view" id="view-register">
+          <h1 data-i18n="regTitle"></h1>
+          <p class="lead" data-i18n="regLead"></p>
+          <div class="msg" id="regMsg"></div>
+          <div class="field">
+            <label data-i18n="fullName" for="rName"></label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+              <input id="rName" autocomplete="name" data-ph="namePh">
+            </div>
+          </div>
+          <div class="field">
+            <label data-i18n="email" for="rEmail"></label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <input id="rEmail" type="email" autocomplete="email" data-ph="emailPh">
+            </div>
+          </div>
+          <div class="field">
+            <label data-i18n="password" for="rPass"></label>
+            <div class="input-wrap has-toggle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input id="rPass" type="password" autocomplete="new-password" data-ph="newPassPh">
+              <button type="button" class="toggle-pass" data-target="rPass"></button>
+            </div>
+            <div class="strength" id="rStrength"><i></i><i></i><i></i><i></i></div>
+            <div class="hint" data-i18n="passHint"></div>
+          </div>
+          <div class="field">
+            <label data-i18n="confirmPass" for="rPass2"></label>
+            <div class="input-wrap has-toggle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input id="rPass2" type="password" autocomplete="new-password" data-ph="confirmPh">
+              <button type="button" class="toggle-pass" data-target="rPass2"></button>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="regBtn" data-i18n="regBtn"></button>
+          <p class="switch"><span data-i18n="haveAccount"></span> <button type="button" class="link" data-go="login" data-i18n="loginLink"></button></p>
+        </div>
+
+        <!-- ŞİFRƏNİ UNUTDUM: link göndər -->
+        <div class="view" id="view-forgot">
+          <button type="button" class="link back" data-go="login">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            <span data-i18n="backToLogin"></span>
+          </button>
+          <h1 data-i18n="forgotTitle"></h1>
+          <p class="lead" data-i18n="forgotLead1"></p>
+          <div class="msg" id="fMsg"></div>
+          <div class="field">
+            <label data-i18n="email" for="fEmail"></label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <input id="fEmail" type="email" autocomplete="email" data-ph="emailPh">
+            </div>
+          </div>
+          <button class="btn btn-primary" id="fSend" data-i18n="sendLink"></button>
+        </div>
+
+        <!-- YENİ ŞİFRƏ (e-poçtdakı linkdən) -->
+        <div class="view" id="view-reset">
+          <h1 data-i18n="resetTitle"></h1>
+          <p class="lead" data-i18n="forgotLead2"></p>
+          <div class="msg" id="resetMsg"></div>
+          <div class="field">
+            <label data-i18n="newPass" for="nPass"></label>
+            <div class="input-wrap has-toggle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input id="nPass" type="password" autocomplete="new-password" data-ph="newPassPh">
+              <button type="button" class="toggle-pass" data-target="nPass"></button>
+            </div>
+            <div class="strength" id="nStrength"><i></i><i></i><i></i><i></i></div>
+            <div class="hint" data-i18n="passHint"></div>
+          </div>
+          <div class="field">
+            <label data-i18n="confirmPass" for="nPass2"></label>
+            <div class="input-wrap has-toggle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input id="nPass2" type="password" autocomplete="new-password" data-ph="confirmPh">
+              <button type="button" class="toggle-pass" data-target="nPass2"></button>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="nSave" data-i18n="savePass"></button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+
+<script src="api.js"></script>
+<script>
+  // api.js tapılmasa səhifə boş qalmasın — aydın mesaj göstərilsin
+  if (typeof CrmApi === "undefined") {
+    window.CrmApi = { isConfigured: () => false, readSession: () => null, sessionFromUrlHash: () => null };
+  }
+</script>
+<script>
+  const texts = {
+    az: {
+      lang: "English",
+      brandTitle: "Müştərilərinizi, satışlarınızı və maliyyənizi bir yerdə idarə edin",
+      brandText: "Sadə və aydın CRM — gündəlik işinizi asanlaşdırmaq üçün.",
+      f1: "Müştərilər", f1s: "Əlaqə məlumatları və statuslar",
+      f2: "Satış", f2s: "Statuslar üzrə avtomatik hesablama",
+      f3: "Maliyyə", f3s: "Xərclər və mənfəət",
+      st_active: "Aktiv", st_inprogress: "Prosesdə", st_pending: "Gözləmədə", st_inactive: "Deaktiv",
+      loginTitle: "Xoş gəlmisiniz", loginLead: "Davam etmək üçün hesabınıza daxil olun.",
+      email: "E-poçt", password: "Şifrə", emailPh: "ad@sirket.az", passPh: "Şifrənizi daxil edin",
+      remember: "Məni xatırla", forgot: "Şifrəni unutdum?", loginBtn: "Daxil ol",
+      noAccount: "Hesabınız yoxdur?", registerLink: "Qeydiyyatdan keçin",
+      regTitle: "Qeydiyyat", regLead: "Yeni hesab yaradın — bir dəqiqə çəkir.",
+      fullName: "Ad Soyad", namePh: "Məsələn, Elvin Məmmədov",
+      newPassPh: "Ən azı 8 simvol", confirmPass: "Şifrəni təkrarlayın", confirmPh: "Şifrəni yenidən yazın",
+      passHint: "Ən azı 8 simvol; hərf və rəqəm istifadə edin.",
+      regBtn: "Hesab yarat", haveAccount: "Artıq hesabınız var?", loginLink: "Daxil olun",
+      forgotTitle: "Şifrəni bərpa et", backToLogin: "Girişə qayıt",
+      forgotLead1: "Qeydiyyatdan keçdiyiniz e-poçtu yazın — şifrəni yeniləmək üçün link göndərəcəyik.",
+      sendLink: "Link göndər",
+      resetTitle: "Yeni şifrə", forgotLead2: "Hesabınız üçün yeni şifrə təyin edin.",
+      newPass: "Yeni şifrə", savePass: "Şifrəni yenilə",
+      showPass: "Şifrəni göstər", hidePass: "Şifrəni gizlət",
+      wait: "Gözləyin...",
+      eEmail: "Düzgün e-poçt ünvanı yazın.",
+      ePass: "Şifrəni daxil edin.",
+      eName: "Ad Soyad mütləq doldurulmalıdır.",
+      eWeak: "Şifrə ən azı 8 simvol olmalı, hərf və rəqəm saxlamalıdır.",
+      eMatch: "Şifrələr eyni deyil.",
+      eLogin: "E-poçt və ya şifrə yanlışdır.",
+      eNotConfirmed: "E-poçtunuz hələ təsdiqlənməyib. Poçt qutunuzdakı təsdiq linkinə basın.",
+      eExists: "Bu e-poçt ilə artıq hesab var. Daxil olun və ya şifrəni bərpa edin.",
+      eRate: "Çox sayda cəhd edildi. Bir neçə dəqiqə sonra yenidən yoxlayın.",
+      eNetwork: "Serverə qoşulmaq alınmadı. İnternet bağlantısını yoxlayın.",
+      eLinkExpired: "Linkin vaxtı bitib və ya yanlışdır. Yenisini istəyin.",
+      eGeneric: "Xəta baş verdi: ",
+      eConfig: "Verilənlər bazası qoşulmayıb: api.js faylı index.html ilə eyni qovluqda olmalı və içində SUPABASE_URL və SUPABASE_ANON_KEY yazılmalıdır.",
+      okConfirmSent: "Hesab yaradıldı! Təsdiq linki e-poçtunuza göndərildi — linkə basdıqdan sonra daxil olun.",
+      okConfirmed: "E-poçtunuz təsdiqləndi. CRM açılır...",
+      okResetSent: "Bu e-poçt qeydiyyatdadırsa, şifrəni yeniləmək üçün link göndərildi. Poçt qutunuzu (və spam qovluğunu) yoxlayın.",
+      okReset: "Şifrə yeniləndi. CRM açılır...",
+      okLogin: "Uğurla daxil oldunuz. CRM açılır..."
+    },
+    en: {
+      lang: "Azərbaycanca",
+      brandTitle: "Manage your customers, sales and finances in one place",
+      brandText: "A simple, clear CRM to make your daily work easier.",
+      f1: "Customers", f1s: "Contact details and statuses",
+      f2: "Sales", f2s: "Automatic totals by status",
+      f3: "Finance", f3s: "Expenses and profit",
+      st_active: "Active", st_inprogress: "In progress", st_pending: "Pending", st_inactive: "Inactive",
+      loginTitle: "Welcome back", loginLead: "Sign in to your account to continue.",
+      email: "Email", password: "Password", emailPh: "name@company.com", passPh: "Enter your password",
+      remember: "Remember me", forgot: "Forgot password?", loginBtn: "Sign in",
+      noAccount: "Don't have an account?", registerLink: "Sign up",
+      regTitle: "Sign up", regLead: "Create a new account — it takes a minute.",
+      fullName: "Full name", namePh: "e.g. Elvin Mammadov",
+      newPassPh: "At least 8 characters", confirmPass: "Confirm password", confirmPh: "Type the password again",
+      passHint: "At least 8 characters; use letters and numbers.",
+      regBtn: "Create account", haveAccount: "Already have an account?", loginLink: "Sign in",
+      forgotTitle: "Reset password", backToLogin: "Back to sign in",
+      forgotLead1: "Enter the email you signed up with — we'll send you a link to reset your password.",
+      sendLink: "Send link",
+      resetTitle: "New password", forgotLead2: "Set a new password for your account.",
+      newPass: "New password", savePass: "Update password",
+      showPass: "Show password", hidePass: "Hide password",
+      wait: "Please wait...",
+      eEmail: "Enter a valid email address.",
+      ePass: "Enter your password.",
+      eName: "Full name is required.",
+      eWeak: "Password must be at least 8 characters and include letters and numbers.",
+      eMatch: "Passwords don't match.",
+      eLogin: "Incorrect email or password.",
+      eNotConfirmed: "Your email isn't confirmed yet. Click the confirmation link in your inbox.",
+      eExists: "An account with this email already exists. Sign in or reset your password.",
+      eRate: "Too many attempts. Please try again in a few minutes.",
+      eNetwork: "Couldn't reach the server. Check your internet connection.",
+      eLinkExpired: "The link has expired or is invalid. Request a new one.",
+      eGeneric: "Something went wrong: ",
+      eConfig: "Database not connected: api.js must be in the same folder as index.html, with SUPABASE_URL and SUPABASE_ANON_KEY filled in.",
+      okConfirmSent: "Account created! A confirmation link was sent to your email — sign in after clicking it.",
+      okConfirmed: "Your email is confirmed. Opening the CRM...",
+      okResetSent: "If this email is registered, a reset link has been sent. Check your inbox (and spam folder).",
+      okReset: "Password updated. Opening the CRM...",
+      okLogin: "Signed in. Opening the CRM..."
+    }
+  };
+
+  const CRM_PAGE = "index.html";
+  const $ = (id) => document.getElementById(id);
+  // E-poçtdakı linklər bu səhifəyə qayıdır
+  const HERE = location.href.split("#")[0].split("?")[0];
+
+  let lang = "az";
+  try { if (localStorage.getItem("simpleCrmLang") === "en") lang = "en"; } catch (e) {}
+  let view = "login";
+
+  // ---------- Köməkçilər ----------
+  const normEmail = (v) => v.trim().toLowerCase();
+  const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  const strongEnough = (p) => p.length >= 8 && /[a-zA-Zəöüğışçİ]/.test(p) && /\d/.test(p);
+  function strength(p) {
+    let s = 0;
+    if (p.length >= 8) s++;
+    if (/[a-zəöüğışç]/i.test(p) && /\d/.test(p)) s++;
+    if (/[A-ZƏÖÜĞIŞÇ]/.test(p) && /[a-zəöüğışç]/.test(p)) s++;
+    if (/[^A-Za-z0-9əöüğışçƏÖÜĞIŞÇ]/.test(p) || p.length >= 12) s++;
+    return p ? Math.max(1, s) : 0;
+  }
+  function updateStrength(inputId, barId) {
+    const s = strength($(inputId).value);
+    $(barId).className = "strength" + (s ? " s" + s : "");
+  }
+
+  function showMsg(id, text, type = "error") {
+    const el = $(id);
+    el.textContent = text;
+    el.className = "msg show " + type;
+  }
+  const t = (k) => texts[lang][k];
+  function clearMsgs() {
+    document.querySelectorAll(".view .msg").forEach(m => { m.className = "msg"; m.textContent = ""; });
+    document.querySelectorAll("input.invalid").forEach(i => i.classList.remove("invalid"));
+  }
+  function bad(inputId, msgId, key) {
+    $(inputId).classList.add("invalid");
+    $(inputId).focus();
+    showMsg(msgId, t(key));
+    return false;
+  }
+  // Supabase xətalarını başa düşülən mətnə çevir
+  function errText(e) {
+    const c = String((e && e.code) || "").toLowerCase();
+    const m = String((e && e.message) || "").toLowerCase();
+    if (c === "not_configured") return t("eConfig");
+    if (c === "network") return t("eNetwork");
+    if (c.includes("invalid_credentials") || m.includes("invalid login")) return t("eLogin");
+    if (c.includes("email_not_confirmed") || m.includes("not confirmed")) return t("eNotConfirmed");
+    if (c.includes("user_already_exists") || m.includes("already registered")) return t("eExists");
+    if (c.includes("weak_password")) return t("eWeak");
+    if (c.includes("rate_limit") || e.status === 429) return t("eRate");
+    if (c.includes("otp_expired") || c.includes("bad_jwt") || m.includes("expired")) return t("eLinkExpired");
+    return t("eGeneric") + ((e && e.message) || "");
+  }
+  async function busy(btnId, fn) {
+    const b = $(btnId);
+    if (b.disabled) return;
+    const label = b.textContent;
+    b.disabled = true; b.textContent = t("wait");
+    try { await fn(); }
+    finally { b.disabled = false; b.textContent = label; }
+  }
+
+  // ---------- Görünüş ----------
+  const eyeOpen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const eyeOff = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+
+  function render() {
+    const tx = texts[lang];
+    document.documentElement.lang = lang;
+    const titles = { login: tx.loginBtn, register: tx.regTitle, forgot: tx.forgotTitle, reset: tx.resetTitle };
+    document.title = titles[view] + " — CRM";
+    document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = tx[el.dataset.i18n]);
+    document.querySelectorAll("[data-ph]").forEach(el => el.placeholder = tx[el.dataset.ph]);
+    $("langBtn").textContent = tx.lang;
+    document.querySelectorAll(".toggle-pass").forEach(b => {
+      const shown = $(b.dataset.target).type === "text";
+      b.innerHTML = shown ? eyeOff : eyeOpen;
+      b.title = shown ? tx.hidePass : tx.showPass;
+      b.setAttribute("aria-label", b.title);
+    });
+    const cfg = $("configMsg");
+    if (CrmApi.isConfigured()) { cfg.className = "msg"; cfg.textContent = ""; }
+    else { cfg.className = "msg show error"; cfg.textContent = tx.eConfig; }
+  }
+
+  function go(name, keepMsgs) {
+    view = name;
+    if (!keepMsgs) clearMsgs();
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+    if (name === "forgot" && !$("fEmail").value) $("fEmail").value = $("lEmail").value;
+    render();
+    const first = { login: "lEmail", register: "rName", forgot: "fEmail", reset: "nPass" }[name];
+    setTimeout(() => $(first).focus(), 30);
+  }
+
+  function openCrm(msgId, key) {
+    showMsg(msgId, t(key), "success");
+    setTimeout(() => { location.href = CRM_PAGE; }, 700);
+  }
+
+  // ---------- Əməliyyatlar ----------
+  async function doLogin() {
+    clearMsgs();
+    const email = normEmail($("lEmail").value);
+    const pass = $("lPass").value;
+    if (!validEmail(email)) return bad("lEmail", "loginMsg", "eEmail");
+    if (!pass) return bad("lPass", "loginMsg", "ePass");
+    await busy("loginBtn", async () => {
+      try {
+        await CrmApi.signIn(email, pass, $("lRemember").checked);
+        openCrm("loginMsg", "okLogin");
+      } catch (e) {
+        $("lPass").value = "";
+        showMsg("loginMsg", errText(e));
+      }
+    });
+  }
+
+  async function doRegister() {
+    clearMsgs();
+    const name = $("rName").value.trim();
+    const email = normEmail($("rEmail").value);
+    const pass = $("rPass").value, pass2 = $("rPass2").value;
+    if (!name) return bad("rName", "regMsg", "eName");
+    if (!validEmail(email)) return bad("rEmail", "regMsg", "eEmail");
+    if (!strongEnough(pass)) return bad("rPass", "regMsg", "eWeak");
+    if (pass !== pass2) return bad("rPass2", "regMsg", "eMatch");
+    await busy("regBtn", async () => {
+      try {
+        const r = await CrmApi.signUp(email, pass, name, HERE);
+        ["rPass", "rPass2"].forEach(id => $(id).value = "");
+        updateStrength("rPass", "rStrength");
+        if (r.confirmed) { openCrm("regMsg", "okLogin"); return; }
+        $("lEmail").value = email;
+        go("login");
+        showMsg("loginMsg", t("okConfirmSent"), "success");
+      } catch (e) {
+        showMsg("regMsg", errText(e));
+      }
+    });
+  }
+
+  async function doForgot() {
+    clearMsgs();
+    const email = normEmail($("fEmail").value);
+    if (!validEmail(email)) return bad("fEmail", "fMsg", "eEmail");
+    await busy("fSend", async () => {
+      try {
+        await CrmApi.sendReset(email, HERE);
+        showMsg("fMsg", t("okResetSent"), "success");
+      } catch (e) {
+        showMsg("fMsg", errText(e));
+      }
+    });
+  }
+
+  async function doReset() {
+    clearMsgs();
+    const pass = $("nPass").value, pass2 = $("nPass2").value;
+    if (!strongEnough(pass)) return bad("nPass", "resetMsg", "eWeak");
+    if (pass !== pass2) return bad("nPass2", "resetMsg", "eMatch");
+    await busy("nSave", async () => {
+      try {
+        await CrmApi.updatePassword(pass);
+        ["nPass", "nPass2"].forEach(id => $(id).value = "");
+        openCrm("resetMsg", "okReset");
+      } catch (e) {
+        showMsg("resetMsg", errText(e));
+      }
+    });
+  }
+
+  // ---------- Hadisələr ----------
+  $("langBtn").addEventListener("click", () => {
+    lang = lang === "az" ? "en" : "az";
+    try { localStorage.setItem("simpleCrmLang", lang); } catch (e) {}
+    render();
+  });
+  document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+  document.querySelectorAll(".toggle-pass").forEach(b => b.addEventListener("click", () => {
+    const inp = $(b.dataset.target);
+    inp.type = inp.type === "password" ? "text" : "password";
+    render();
+    inp.focus();
+  }));
+  $("loginBtn").addEventListener("click", doLogin);
+  $("regBtn").addEventListener("click", doRegister);
+  $("fSend").addEventListener("click", doForgot);
+  $("nSave").addEventListener("click", doReset);
+  $("rPass").addEventListener("input", () => updateStrength("rPass", "rStrength"));
+  $("nPass").addEventListener("input", () => updateStrength("nPass", "nStrength"));
+  const enterMap = {
+    lEmail: doLogin, lPass: doLogin,
+    rName: doRegister, rEmail: doRegister, rPass: doRegister, rPass2: doRegister,
+    fEmail: doForgot, nPass: doReset, nPass2: doReset
+  };
+  Object.entries(enterMap).forEach(([id, fn]) =>
+    $(id).addEventListener("keydown", e => { if (e.key === "Enter") fn(); }));
+
+  // ---------- Başlanğıc ----------
+  render();
+  (function start() {
+    // E-poçtdakı linkdən gəlibsə (təsdiq və ya şifrə bərpası)
+    const fromLink = CrmApi.sessionFromUrlHash(location.hash);
+    if (fromLink) {
+      try { history.replaceState(null, "", HERE); } catch (e) {}
+      if (fromLink.error) {
+        go(fromLink.type === "recovery" ? "forgot" : "login");
+        showMsg(fromLink.type === "recovery" ? "fMsg" : "loginMsg", t("eLinkExpired"));
+        return;
+      }
+      if (fromLink.type === "recovery") { go("reset"); return; }
+      openCrm("loginMsg", "okConfirmed");   // qeydiyyat təsdiqi
+      return;
+    }
+    // Artıq daxil olubsa — birbaşa CRM-ə
+    if (CrmApi.readSession()) { location.replace(CRM_PAGE); return; }
+    setTimeout(() => $("lEmail").focus(), 30);
+  })();
+</script>
+</body>
+</html>

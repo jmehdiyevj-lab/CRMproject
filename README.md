@@ -1,0 +1,90 @@
+# Sadə CRM
+
+Azərbaycan və ingilis dillərində sadə CRM: müştərilər, satış, xərclər və mənfəət.
+Səhifələr GitHub Pages-də işləyir, məlumatlar isə **Supabase** verilənlər bazasında saxlanılır.
+Kənar kitabxana istifadə olunmur.
+
+## Fayllar
+
+| Fayl | Nə üçündür |
+|---|---|
+| `index.html` | CRM-in özü (Dashboard, Müştərilər, Satış, Maliyyə) |
+| `login.html` | Giriş, qeydiyyat, şifrəni unutdum, yeni şifrə |
+| `api.js` | Supabase ilə əlaqə — **ayarlar buraya yazılır** |
+| `database/schema.sql` | Verilənlər bazasının strukturu və giriş qaydaları |
+
+## Quraşdırma (təxminən 15 dəqiqə)
+
+### 1. Supabase layihəsi yaradın
+1. https://supabase.com saytında **jmehdiyevj@gmail.com** ilə qeydiyyatdan keçin (pulsuz plan kifayətdir).
+2. **New project** → ad verin (məs. `simple-crm`), verilənlər bazası şifrəsi təyin edin, region olaraq Avropanı seçin (məs. Frankfurt).
+3. Layihə hazır olana qədər 1–2 dəqiqə gözləyin.
+
+### 2. Bazanın strukturunu yaradın
+1. Sol menyuda **SQL Editor** → **New query**.
+2. `database/schema.sql` faylının bütün məzmununu yapışdırın → **Run**.
+3. **Table Editor**-da `profiles`, `customers`, `expenses`, `admin_emails` cədvəlləri görünməlidir.
+
+### 3. Saytı bazaya qoşun
+1. **Project Settings → API** (və ya **Data API**) bölməsindən iki dəyəri kopyalayın:
+   - **Project URL** (məs. `https://abcdefgh.supabase.co`)
+   - **anon public** açarı (uzun mətn; yeni layihələrdə "publishable key" adlanır)
+2. `api.js` faylının yuxarısındakı iki sətri dəyişin:
+   ```js
+   const SUPABASE_URL = "https://abcdefgh.supabase.co";
+   const SUPABASE_ANON_KEY = "sizin-anon-açarınız";
+   ```
+   Bu açar brauzer üçündür və paylaşmaq təhlükəsizdir — məlumatları `schema.sql`-dəki giriş qaydaları qoruyur.
+   **`service_role` (secret) açarını heç vaxt bu fayla yazmayın.**
+
+### 4. E-poçt linklərinin ünvanını yazın
+**Authentication → URL Configuration**:
+- **Site URL**: saytınızın giriş səhifəsi, məs. `https://istifadeci-adi.github.io/simple-crm/login.html`
+- **Redirect URLs**: eyni ünvanı əlavə edin.
+
+Bu olmasa, təsdiq və şifrə bərpası linkləri səhv ünvana aparacaq.
+
+### 5. Faylları GitHub-a yükləyin
+`index.html`, `login.html`, `api.js` (və istəsəniz `database/` qovluğu) reponun əsas qovluğuna yüklənməlidir.
+GitHub Pages bir-iki dəqiqəyə yenilənir.
+
+### 6. Admin hesabını yaradın
+1. Saytın giriş səhifəsində **Qeydiyyatdan keçin** → **jmehdiyevj@gmail.com** ilə şifrənizi təyin edin.
+2. Poçtunuza gələn təsdiq linkinə basın → CRM açılır, yuxarıda **Admin** nişanı görünür.
+3. Baza boşdursa, **Nümunə məlumatları əlavə et** düyməsi ilə başlaya bilərsiniz.
+
+## Kim nəyi görür
+
+- **Adi istifadəçi** yalnız öz əlavə etdiyi müştəri və xərcləri görür, dəyişir və silir.
+- **Admin** bütün istifadəçilərin məlumatlarını görür; cədvəllərdə **Sahibi** sütunu çıxır.
+- Daxil olmamış ziyarətçi heç nə görə bilməz.
+- Bu qaydalar brauzerdə yox, **verilənlər bazasının özündə** (Row Level Security) yoxlanılır.
+- Admin rolu yalnız `admin_emails` cədvəlindəki e-poçtlara və yalnız e-poçt təsdiqləndikdən sonra verilir.
+  Yeni admin əlavə etmək üçün SQL Editor-da:
+  ```sql
+  insert into admin_emails (email) values ('yeni-admin@example.com');
+  update profiles set role = 'admin' where email = 'yeni-admin@example.com';
+  ```
+
+## Vacib: e-poçt göndərmə məhdudiyyəti
+
+Supabase-in daxili poçt xidməti yalnız sınaq üçündür: **saatda çox az məktub** göndərir və
+**yalnız Supabase layihənizin komanda üzvlərinə** (yəni sizə) məktub çatdırır.
+Başqa istifadəçilər qeydiyyat təsdiqi və şifrə bərpası məktubu almayacaq.
+
+Başqa insanlar da istifadə edəcəksə, iki yol var:
+- **Tövsiyə olunan:** öz SMTP xidmətinizi qoşun — **Authentication → Emails → SMTP Settings**
+  (məs. Brevo, Resend, Mailtrap; çoxunun pulsuz planı var).
+- **Müvəqqəti:** **Authentication → Sign In / Providers → Email** bölməsində **Confirm email**-i söndürün.
+  Onda qeydiyyatdan sonra dərhal daxil olmaq olur, amma şifrə bərpası məktubu yenə yalnız SMTP ilə işləyəcək.
+  Bu halda `admin_emails`-dəki ünvanla başqası sizdən əvvəl qeydiyyatdan keçə bilər — ona görə admin hesabını **əvvəlcə özünüz** yaradın.
+
+## Problemlər
+
+| Görünən | Səbəb |
+|---|---|
+| "Verilənlər bazası qoşulmayıb" | `api.js`-də URL və açar yazılmayıb |
+| "E-poçt və ya şifrə yanlışdır" | şifrə səhvdir və ya hesab yoxdur |
+| "E-poçtunuz hələ təsdiqlənməyib" | poçtdakı təsdiq linkinə basın (spam qovluğuna da baxın) |
+| "Çox sayda cəhd edildi" | e-poçt limitinə çatılıb — bir az gözləyin və ya SMTP qoşun |
+| Link "vaxtı bitib" deyir | linki yenidən istəyin; 4-cü addımdakı ünvanları yoxlayın |
