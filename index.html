@@ -68,11 +68,11 @@
   .menu svg { width: 18px; height: 18px; flex-shrink: 0; }
 
   /* Reklam yeri (sol menyunun altında) */
-  .ad-slot { margin-top: 22px; }
+  .ad-slot { margin-top: 56px; }
   .ad-card {
     display: block; position: relative; text-decoration: none; color: var(--text);
     background: rgba(255,255,255,.82); border: 1.5px dashed #b8cde2; border-radius: 12px;
-    padding: 14px 14px 12px; transition: border-color .2s, box-shadow .2s, transform .2s;
+    padding: 16px 14px 12px; transition: border-color .2s, box-shadow .2s, transform .2s;
   }
   .ad-card:hover { border-color: var(--accent); box-shadow: 0 6px 18px rgba(63,128,189,.12); transform: translateY(-1px); }
   .ad-card.sponsored { border-style: solid; }
@@ -82,11 +82,6 @@
     color: var(--muted); padding: 0 6px;
   }
   .ad-img { width: 100%; border-radius: 8px; margin-bottom: 8px; display: block; }
-  .ad-icon {
-    width: 34px; height: 34px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-dark);
-    display: flex; align-items: center; justify-content: center; margin-bottom: 8px;
-  }
-  .ad-icon svg { width: 18px; height: 18px; }
   .ad-title { font-size: 14px; font-weight: 700; line-height: 1.3; }
   .ad-text { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
   .ad-cta {
@@ -1156,7 +1151,6 @@
     } else {
       $("adSlot").innerHTML = `<a class="ad-card" href="${AD_CONTACT}">
         <span class="ad-tag">${t.adTag}</span>
-        <div class="ad-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></div>
         <div class="ad-title">${t.adTitle}</div>
         <div class="ad-text">${t.adText}</div>
         <span class="ad-cta">${t.adCta}</span>
