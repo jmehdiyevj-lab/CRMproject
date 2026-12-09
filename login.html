@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Giriş — Sadə CRM</title>
+<title>Giriş — BizFlow</title>
 <style>
   :root {
     --bg: #f6f8fb;
@@ -66,6 +66,19 @@
     display: flex; align-items: center; justify-content: center;
   }
   .logo-mark svg { width: 22px; height: 22px; }
+  .logo b { color: #2f7a47; font-weight: 800; }
+  /* Fonda zəif "pul axını": valyuta nişanları yavaşca yuxarı axır */
+  .money-flow { position: relative; overflow: hidden; isolation: isolate; }
+  .money-flow::before {
+    content: ""; position: absolute; inset: -240px 0 0 0; z-index: -1; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22240%22%20viewBox%3D%220%200%20180%20240%22%3E%3Cg%20fill%3D%22%233f80bd%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2226%22%3E%E2%82%BC%3C%2Ftext%3E%3Ctext%20x%3D%22112%22%20y%3D%2272%22%20font-size%3D%2220%22%3E%24%3C%2Ftext%3E%3Ctext%20x%3D%2254%22%20y%3D%22128%22%20font-size%3D%2222%22%3E%E2%82%AC%3C%2Ftext%3E%3Ctext%20x%3D%22138%22%20y%3D%22170%22%20font-size%3D%2224%22%3E%E2%82%BC%3C%2Ftext%3E%3Ctext%20x%3D%2224%22%20y%3D%22212%22%20font-size%3D%2218%22%3E%24%3C%2Ftext%3E%3Ctext%20x%3D%2296%22%20y%3D%22226%22%20font-size%3D%2216%22%3E%E2%82%AC%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%233f80bd%22%20stroke-width%3D%222%22%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%2222%22%20r%3D%229%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%2222%22%20r%3D%224%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%22160%22%20r%3D%228%22%2F%3E%3Ccircle%20cx%3D%22108%22%20cy%3D%22150%22%20r%3D%226%22%2F%3E%3Cpath%20d%3D%22M90%2030v-14m-5%205%205-5%205%205%22%2F%3E%3Cpath%20d%3D%22M160%20120v-14m-5%205%205-5%205%205%22%2F%3E%3Cpath%20d%3D%22M70%20205v-12m-4%204%204-4%204%204%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+    background-size: 180px 240px;
+    opacity: .07;
+    animation: moneyFlow 40s linear infinite;
+  }
+  @keyframes moneyFlow { from { transform: translateY(0); } to { transform: translateY(-240px); } }
+  @media (prefers-reduced-motion: reduce) { .money-flow::before { animation: none; } }
+
   .brand h2 { font-size: 21px; margin: 34px 0 10px; line-height: 1.35; }
   .brand p { color: var(--muted); font-size: 14px; line-height: 1.6; }
   .features { list-style: none; margin-top: 28px; display: flex; flex-direction: column; gap: 14px; }
@@ -161,12 +174,12 @@
   <div class="wrap">
     <div class="card">
       <!-- Brend paneli -->
-      <aside class="brand">
+      <aside class="brand money-flow">
         <div class="logo">
           <div class="logo-mark">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.8-1.6-4.6-4-5.2"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
           </div>
-          CRM
+          <span>Biz<b>Flow</b></span>
         </div>
         <h2 data-i18n="brandTitle"></h2>
         <p data-i18n="brandText"></p>
@@ -477,7 +490,7 @@
     const tx = texts[lang];
     document.documentElement.lang = lang;
     const titles = { login: tx.loginBtn, register: tx.regTitle, forgot: tx.forgotTitle, reset: tx.resetTitle };
-    document.title = titles[view] + " — CRM";
+    document.title = titles[view] + " — BizFlow";
     document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = tx[el.dataset.i18n]);
     document.querySelectorAll("[data-ph]").forEach(el => el.placeholder = tx[el.dataset.ph]);
     $("langBtn").textContent = tx.lang;
