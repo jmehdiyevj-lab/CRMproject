@@ -67,6 +67,34 @@
   .menu button.active { background: var(--accent-soft); color: var(--accent-dark); font-weight: 600; }
   .menu svg { width: 18px; height: 18px; flex-shrink: 0; }
 
+  /* Reklam yeri (sol menyunun altında) */
+  .ad-slot { margin-top: 22px; }
+  .ad-card {
+    display: block; position: relative; text-decoration: none; color: var(--text);
+    background: rgba(255,255,255,.82); border: 1.5px dashed #b8cde2; border-radius: 12px;
+    padding: 14px 14px 12px; transition: border-color .2s, box-shadow .2s, transform .2s;
+  }
+  .ad-card:hover { border-color: var(--accent); box-shadow: 0 6px 18px rgba(63,128,189,.12); transform: translateY(-1px); }
+  .ad-card.sponsored { border-style: solid; }
+  .ad-tag {
+    position: absolute; top: -9px; left: 12px; background: var(--sidebar);
+    font-size: 10px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase;
+    color: var(--muted); padding: 0 6px;
+  }
+  .ad-img { width: 100%; border-radius: 8px; margin-bottom: 8px; display: block; }
+  .ad-icon {
+    width: 34px; height: 34px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-dark);
+    display: flex; align-items: center; justify-content: center; margin-bottom: 8px;
+  }
+  .ad-icon svg { width: 18px; height: 18px; }
+  .ad-title { font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .ad-text { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+  .ad-cta {
+    display: inline-block; margin-top: 10px; font-size: 12.5px; font-weight: 600;
+    color: var(--accent-dark); border-bottom: 1px solid transparent;
+  }
+  .ad-card:hover .ad-cta { border-bottom-color: var(--accent-dark); }
+
   /* Yuxarı panel */
   .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
   .topbar {
@@ -114,7 +142,13 @@
   .search input:focus { outline: none; border-color: var(--accent); background: #fff; }
 
   /* İş sahəsi */
-  .workspace { flex: 1; padding: 24px; overflow: auto; }
+  .workspace { flex: 1; padding: 24px; overflow: auto; display: flex; flex-direction: column; }
+  .work-area { flex: 1 0 auto; }
+  .credits {
+    margin-top: 22px; padding: 16px 4px 2px; border-top: 1px solid var(--border);
+    font-size: 12.5px; color: var(--muted); text-align: center; line-height: 1.6;
+  }
+  .credits b { color: var(--text); font-weight: 600; }
 
   /* Dashboard: dəyişən "reklam" lenti */
   .promo {
@@ -288,6 +322,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
         <span data-i18n="finance"></span></button></li>
     </ul>
+    <div class="ad-slot" id="adSlot"></div>
   </aside>
 
   <div class="main">
@@ -324,6 +359,7 @@
         <div class="promo-dots" id="promoDots"></div>
       </section>
       <div class="work-area" id="workArea"></div>
+      <footer class="credits" id="credits"></footer>
     </main>
   </div>
 </div>
@@ -423,6 +459,10 @@
   const texts = {
     az: {
       tagline: "Biznesin nəbzi, gəlirin axını",
+      adTag: "Reklam", adTitle: "Bu yer sizin brendiniz üçündür",
+      adText: "Şirkətinizi hər gün BizFlow-a daxil olan biznes sahiblərinə göstərin.",
+      adCta: "Reklam yerləşdir →",
+      credits: "© 2026 <b>BizFlow</b> · Cəmil Mehdiyev. Layihə <b>Claude</b> (Anthropic süni intellekti) köməyi ilə hazırlanıb; kod <b>GitHub</b>-da saxlanılır, sayt <b>Vercel</b>-də yayımlanır, məlumatlar <b>Supabase</b> bazasında qorunur.",
       promo: [
         ["🚀", "BizFlow haqqında", "<b>BizFlow</b> 9 dekabr 2026-cı ildə yaradılıb."],
         ["👤", "Müəllif", "Layihə <b>Cəmil Mehdiyev</b> tərəfindən hazırlanıb."],
@@ -471,6 +511,10 @@
     },
     en: {
       tagline: "Your business pulse, your revenue flow",
+      adTag: "Ad", adTitle: "This space is for your brand",
+      adText: "Show your company to the business owners who open BizFlow every day.",
+      adCta: "Advertise here →",
+      credits: "© 2026 <b>BizFlow</b> · Cəmil Mehdiyev. Built with the help of <b>Claude</b> (Anthropic's AI); code lives on <b>GitHub</b>, the site runs on <b>Vercel</b>, and data is kept in a <b>Supabase</b> database.",
       promo: [
         ["🚀", "About BizFlow", "<b>BizFlow</b> was created on 9 December 2026."],
         ["👤", "Author", "The project was built by <b>Cəmil Mehdiyev</b>."],
@@ -522,6 +566,17 @@
   const STATUSES = ["active", "inprogress", "pending", "inactive"];
   const CATEGORIES = ["rent", "salary", "marketing", "utilities", "software", "other"];
   const LOGIN_PAGE = "login.html";
+
+  // ---------- Reklam yeri ----------
+  // Ödənişli reklam yerləşdirmək üçün yalnız bu obyekti doldurun və active: true edin.
+  const AD = {
+    active: false,                 // true = sponsor reklamı göstərilir
+    title: "",                     // məs. "Xəzər Bank — biznes krediti"
+    text: "",                      // 1 qısa cümlə
+    image: "",                     // şəkil ünvanı (istəyə görə), məs. "ads/xezer-bank.png"
+    url: ""                        // reklamın keçid ünvanı (https://...)
+  };
+  const AD_CONTACT = "mailto:jmehdiyevj@gmail.com?subject=" + encodeURIComponent("BizFlow — reklam yeri");
 
   // Nümunə məlumatlar (uydurma) — boş bazaya bir düymə ilə əlavə olunur
   const SAMPLE_CUSTOMERS = [
@@ -771,6 +826,8 @@
     document.querySelectorAll(".menu button").forEach(b => b.classList.toggle("active", b.dataset.page === page));
     renderUser();
     renderPromo();
+    renderAd();
+    $("credits").innerHTML = t.credits;   // proqramın öz sabit mətni
 
     let html = "";
     if (state === "loading") html = statusScreen(t.loading);
@@ -1080,6 +1137,32 @@
     if (result === "granted") notify(t.nEnabled, t.nEnabledMsg, "success");
     else notify(t.nBlocked, t.nBlockedMsg, "warn");
   });
+
+  // ---------- Reklam yeri (sol menyu) ----------
+  function safeUrl(u) {
+    try { const x = new URL(u, location.href); return /^(https?:|mailto:)$/.test(x.protocol) ? x.href : ""; }
+    catch (e) { return ""; }
+  }
+  function renderAd() {
+    const t = texts[lang];
+    const sponsor = AD.active && AD.title && safeUrl(AD.url);
+    if (sponsor) {
+      $("adSlot").innerHTML = `<a class="ad-card sponsored" href="${esc(safeUrl(AD.url))}" target="_blank" rel="noopener sponsored">
+        <span class="ad-tag">${t.adTag}</span>
+        ${AD.image && safeUrl(AD.image) ? `<img class="ad-img" src="${esc(safeUrl(AD.image))}" alt="">` : ""}
+        <div class="ad-title">${esc(AD.title)}</div>
+        ${AD.text ? `<div class="ad-text">${esc(AD.text)}</div>` : ""}
+      </a>`;
+    } else {
+      $("adSlot").innerHTML = `<a class="ad-card" href="${AD_CONTACT}">
+        <span class="ad-tag">${t.adTag}</span>
+        <div class="ad-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></div>
+        <div class="ad-title">${t.adTitle}</div>
+        <div class="ad-text">${t.adText}</div>
+        <span class="ad-cta">${t.adCta}</span>
+      </a>`;
+    }
+  }
 
   // ---------- Dashboard "reklam" lenti ----------
   let promoIndex = 0, promoTimer = null, promoPaused = false;
