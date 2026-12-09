@@ -55,7 +55,7 @@ GitHub Pages bir-iki dəqiqəyə yenilənir.
 
 ## Kim nəyi görür
 
-- **Admin** (`admin_emails` cədvəlindəki e-poçt, hazırda jmehdiyevj@gmail.com): müştəri və xərc əlavə edir, dəyişir, silir.
+- **Admin** (`admin_emails` cədvəlindəki e-poçt, hazırda jmehdiyevj@gmail.com): müştəri və xərc əlavə edir, dəyişir, silir; müştəri statusunu, xərcin kateqoriyasını və məbləğini cədvəldə birbaşa dəyişə bilir.
 - **Qeydiyyatdan keçən digər istifadəçilər**: bütün göstəricilərə, müştərilərə və xərclərə **yalnız baxa** bilər — əlavə, dəyişiklik və silmə mümkün deyil. Yuxarıda "Yalnız baxış" nişanı görünür.
 - Daxil olmamış ziyarətçi heç nə görə bilməz.
 - Bu qaydalar brauzerdə yox, **verilənlər bazasının özündə** (Row Level Security) yoxlanılır — bax `database/002_viewers_read_only.sql`.
@@ -78,6 +78,18 @@ Başqa insanlar da istifadə edəcəksə, iki yol var:
   Onda qeydiyyatdan sonra dərhal daxil olmaq olur, amma şifrə bərpası məktubu yenə yalnız SMTP ilə işləyəcək.
   Bu halda `admin_emails`-dəki ünvanla başqası sizdən əvvəl qeydiyyatdan keçə bilər — ona görə admin hesabını **əvvəlcə özünüz** yaradın.
 
+### Hazırkı poçt ayarları (Brevo)
+
+Supabase → **Authentication → Emails → SMTP Settings**-də Brevo qoşulub:
+host `smtp-relay.brevo.com`, port `587`, istifadəçi adı `c79f83001@smtp-brevo.com`,
+göndərən `jmehdiyevj@gmail.com` (ad: BizFlow). SMTP açarı (şifrə) yalnız Supabase-də saxlanılır, bu repoda yoxdur.
+
+Brevo → **Security → Authorized IPs**-də **SMTP keys** üçün IP bloklama **söndürülüb**:
+Supabase məktubları dəyişən serverlərdən göndərir, bloklama açıq olanda qeydiyyat
+"Error sending confirmation email" xətası verir (logda: `525 5.7.1 Unauthorized IP address`).
+
+Hesab təhlükəsizliyi: Google, GitHub, Vercel və Brevo hesablarında iki addımlı doğrulama (2FA) açıq saxlayın.
+
 ## Problemlər
 
 | Görünən | Səbəb |
@@ -86,6 +98,7 @@ Başqa insanlar da istifadə edəcəksə, iki yol var:
 | "E-poçt və ya şifrə yanlışdır" | şifrə səhvdir və ya hesab yoxdur |
 | "E-poçtunuz hələ təsdiqlənməyib" | poçtdakı təsdiq linkinə basın (spam qovluğuna da baxın) |
 | "Çox sayda cəhd edildi" | e-poçt limitinə çatılıb — bir az gözləyin və ya SMTP qoşun |
+| "Error sending confirmation email" | Supabase → Logs → Auth-da xətaya baxın; `Unauthorized IP address` görünsə, Brevo-da SMTP IP bloklamasını söndürün |
 | Link "vaxtı bitib" deyir | linki yenidən istəyin; 4-cü addımdakı ünvanları yoxlayın |
 
 ## Yeniləmə
