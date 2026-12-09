@@ -88,3 +88,9 @@ Başqa insanlar da istifadə edəcəksə, iki yol var:
 | "E-poçtunuz hələ təsdiqlənməyib" | poçtdakı təsdiq linkinə basın (spam qovluğuna da baxın) |
 | "Çox sayda cəhd edildi" | e-poçt limitinə çatılıb — bir az gözləyin və ya SMTP qoşun |
 | Link "vaxtı bitib" deyir | linki yenidən istəyin; 4-cü addımdakı ünvanları yoxlayın |
+
+## Yeniləmə
+
+Sayt **https://crmproject1.vercel.app** ünvanında işləyir və bu repoya bağlıdır:
+`main` branch-ə edilən hər dəyişiklik Vercel-də avtomatik yayımlanır (adətən 1 dəqiqə ərzində).
+Müştəri və xərc məlumatları Supabase bazasında saxlanılır — fayl dəyişiklikləri onlara toxunmur.
