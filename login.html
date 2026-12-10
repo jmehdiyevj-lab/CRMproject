@@ -2,9 +2,15 @@
 <html lang="az">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Giriş — BizFlow</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#eef3f8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BizFlow">
 <style>
   :root {
     --bg: #f6f8fb;
@@ -150,6 +156,15 @@
     .brand { display: none; }
     .forms { padding: 32px 24px; }
   }
+  .m-logo { display: none; }
+  @media (max-width: 760px) {
+    .m-logo { display: flex; justify-content: center; margin: 0 0 18px; }
+    .m-logo .logo { font-size: 22px; }
+  }
+  @media (max-width: 600px) {
+    input, select { font-size: 16px !important; }
+    .forms { padding: 26px 18px; }
+  }
 </style>
 </head>
 <body>
@@ -172,6 +187,10 @@
       </aside>
 
       <section class="forms">
+        <div class="m-logo" aria-hidden="true"><div class="logo">
+            <div class="logo-mark"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="11" fill="#3f80bd"/><path d="M15 33V11h9a5.5 5.5 0 0 1 0 11h-9h10a5.5 5.5 0 0 1 0 11z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M33 30V12m-4 4 4-4 4 4" fill="none" stroke="#8fd3a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <span>Biz<b>Flow</b></span>
+          </div></div>
         <div class="msg error" id="configMsg"></div>
 
         <!-- GİRİŞ -->

@@ -2,9 +2,16 @@
 <html lang="az">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>BizFlow — CRM</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#eef3f8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BizFlow">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   :root {
     --bg: #f6f8fb;
@@ -308,11 +315,75 @@
   .toast-close { border: none; background: none; cursor: pointer; color: var(--muted); font-size: 18px; line-height: 1; }
   .toast.hide { opacity: 0; transform: translateX(20px); transition: all .25s ease; }
   @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Telefon və planşet ---------- */
+  .menu-toggle, .nav-backdrop { display: none; }
+  .app { height: 100vh; height: 100dvh; }
+  @media (max-width: 900px) {
+    .sidebar {
+      position: fixed; top: 0; bottom: 0; left: 0; z-index: 160; width: 270px; max-width: 84vw;
+      transform: translateX(-102%); transition: transform .25s ease; overflow-y: auto;
+      padding-top: calc(20px + env(safe-area-inset-top)); padding-bottom: calc(20px + env(safe-area-inset-bottom));
+      box-shadow: 4px 0 24px rgba(30,45,65,.0);
+    }
+    .nav-open .sidebar { transform: none; box-shadow: 4px 0 24px rgba(30,45,65,.18); }
+    .nav-backdrop { position: fixed; inset: 0; z-index: 150; background: rgba(47,59,74,.35); }
+    .nav-open .nav-backdrop { display: block; animation: fadeIn .18s ease; }
+    .menu-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 8px 10px; }
+    .menu-toggle svg { width: 20px; height: 20px; vertical-align: 0; }
+    .ad-slot { margin-top: 32px; }
+
+    .topbar {
+      height: auto; flex-wrap: wrap; gap: 10px; padding: 10px 14px;
+      padding-top: calc(10px + env(safe-area-inset-top));
+    }
+    .page-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 17px; }
+    .actions { display: contents; }
+    .topbar::after { content: ""; order: 9; flex-basis: 100%; height: 0; }
+    .search { order: 10; flex: 1 1 0; width: auto; min-width: 0; }
+    #langPick { order: 11; }
+    .table-wrap td { white-space: nowrap; }
+    .user { padding-left: 0; border-left: none; }
+    .workspace { padding: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
+    .work-area { padding: 14px; border-style: solid; }
+    .promo { padding: 12px 14px; gap: 10px; }
+    .promo-text { font-size: 14px; }
+    .panels { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .stat { padding: 12px; }
+    .stat-num { font-size: 19px; overflow-wrap: anywhere; }
+    .table-wrap { margin: 0 -14px; padding: 0 14px; -webkit-overflow-scrolling: touch; }
+    .table-wrap table { min-width: 640px; }
+    .section-title { flex-wrap: wrap; gap: 8px; }
+    /* iOS-da yazı sahəsinə toxunanda ekranın böyüməməsi üçün 16px */
+    input, select, textarea { font-size: 16px !important; }
+    select.status-select, select.cat-select { font-size: 13px !important; }
+    .toasts { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+    .toast { min-width: 0; max-width: none; }
+  }
+  @media (max-width: 600px) {
+    #addBtn span, #logoutBtn span, .role-badge, .lang-pick .lang-code { display: none; }
+    #addBtn { font-size: 20px; line-height: 1; padding: 7px 13px; }
+    .btn { padding: 8px 10px; }
+    .topbar { gap: 8px; }
+    .avatar { width: 34px; height: 34px; }
+    .promo-dots { display: none; }
+    .promo-icon { display: none; }
+    .overlay { align-items: flex-end; padding: 0; }
+    .modal { width: 100%; max-height: 92dvh; border-radius: 16px 16px 0 0; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); }
+    .row { flex-direction: column; gap: 0; }
+    .modal-actions .btn { flex: 1; padding: 11px; }
+    .credits { font-size: 12px; }
+  }
+  @media (max-width: 360px) {
+    .stats { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar money-flow">
+  <div class="nav-backdrop" id="navBackdrop"></div>
+  <aside class="sidebar money-flow" id="sidebar">
     <div class="logo"><span class="logo-mark"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="11" fill="#3f80bd"/><path d="M15 33V11h9a5.5 5.5 0 0 1 0 11h-9h10a5.5 5.5 0 0 1 0 11z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M33 30V12m-4 4 4-4 4 4" fill="none" stroke="#8fd3a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="logo-text"><span class="logo-word">Biz<span>Flow</span></span><span class="logo-tag" data-i18n="tagline"></span></span></div>
     <ul class="menu">
       <li><button data-page="dashboard" class="active">
@@ -333,6 +404,9 @@
 
   <div class="main">
     <header class="topbar">
+      <button class="btn menu-toggle" id="menuBtn" aria-label="Menu" aria-controls="sidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
       <div class="page-title" id="pageTitle"></div>
       <div class="actions">
         <div class="search">
@@ -1124,7 +1198,16 @@
 
   // ---------- Hadisələr ----------
   document.querySelectorAll(".menu button").forEach(b =>
-    b.addEventListener("click", () => { page = b.dataset.page; pendingDelete = null; render(); }));
+    b.addEventListener("click", () => { page = b.dataset.page; pendingDelete = null; setNav(false); render(); }));
+  // Telefonda sol menyu açılan panel kimi işləyir
+  function setNav(open) {
+    document.querySelector(".app").classList.toggle("nav-open", open);
+    $("menuBtn").setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  $("menuBtn").addEventListener("click", () => setNav(!document.querySelector(".app").classList.contains("nav-open")));
+  $("navBackdrop").addEventListener("click", () => setNav(false));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") setNav(false); });
+  window.matchMedia("(min-width: 901px)").addEventListener("change", e => { if (e.matches) setNav(false); });
 
   const langPicker = BizLang.mount($("langPick"), lang, c => { lang = c; render(); });
   $("addBtn").addEventListener("click", () => openCustomer(null));
