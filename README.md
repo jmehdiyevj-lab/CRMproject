@@ -106,3 +106,20 @@ Hesab təhlükəsizliyi: Google, GitHub, Vercel və Brevo hesablarında iki add�
 Sayt **https://crmproject1.vercel.app** ünvanında işləyir və bu repoya bağlıdır:
 `main` branch-ə edilən hər dəyişiklik Vercel-də avtomatik yayımlanır (adətən 1 dəqiqə ərzində).
 Müştəri və xərc məlumatları Supabase bazasında saxlanılır — fayl dəyişiklikləri onlara toxunmur.
+
+## Dəyişikliklər tarixçəsi
+
+### 10 dekabr 2026
+
+**Kod (bu repoda, crmproject1.vercel.app-da canlı):**
+- Giriş səhifəsi sadələşdi, bayraqlı dil seçimi əlavə olundu (Azərbaycan / Rus / İngilis), bütün mətnlər rus dilinə tərcümə olundu (`lang.js`).
+- Yeni logo — "B-ox": sol menyu, giriş səhifəsi, brauzer tabı (`favicon.svg`), məktublar üçün `logo-email.png`.
+- Admin xərcin məbləğini cədvəldə birbaşa dəyişə bilir.
+- Qeydiyyat: "Təsdiq məktubunu yenidən göndər" düyməsi, e-poçtun təkrar yazılması, domen səhvlərinin yoxlanması (gmial.com → gmail.com), Spam qovluğu xatırlatması.
+- Telefon görünüşü: açılan sol menyu, iki sətirli yuxarı panel, 2 sütunlu kartlar, aşağıdan açılan pəncərələr; ana ekrana əlavə etmək üçün ikonlar (`manifest.json`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`).
+- Yuxarı paneldə səhifə adının yerinə dörd bölmə simvolu (açıq olan dolu mavi).
+
+**Xidmətlərdəki ayarlar (kodda deyil):**
+- Brevo: Security → Authorized IPs → SMTP keys üçün IP bloklama söndürüldü (təsdiq məktubu xətasının həlli); 2FA açıldı.
+- Supabase: Authentication → Emails → "Confirm sign up" şablonu üçdilli BizFlow mətni ilə əvəz olundu (surəti: `database/email-confirm-signup.html`). Səhv yazılmış `ayniraagazada@gmail.com` hesabı silindi.
+- Vercel və GitHub: 2FA açıldı.
