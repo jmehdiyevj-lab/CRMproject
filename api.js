@@ -136,6 +136,15 @@ const CrmApi = (() => {
     }
   }
 
+  // Təsdiq məktubunu yenidən göndər (hesab yaradılıb, amma təsdiqlənməyib)
+  async function resendConfirmation(email, redirectTo) {
+    const q = redirectTo ? "?redirect_to=" + encodeURIComponent(redirectTo) : "";
+    await request("/auth/v1/resend" + q, {
+      method: "POST",
+      body: { type: "signup", email }
+    });
+  }
+
   async function sendReset(email, redirectTo) {
     const q = redirectTo ? "?redirect_to=" + encodeURIComponent(redirectTo) : "";
     await request("/auth/v1/recover" + q, { method: "POST", body: { email } });
@@ -207,7 +216,7 @@ const CrmApi = (() => {
   };
 
   return {
-    isConfigured, readSession, signUp, signIn, signOut, sendReset,
+    isConfigured, readSession, signUp, signIn, signOut, sendReset, resendConfirmation,
     sessionFromUrlHash, updatePassword, validToken, db, ApiError
   };
 })();

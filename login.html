@@ -132,6 +132,9 @@
   .msg.error { background: var(--red-bg); color: var(--red-text); border: 1px solid #efc0c0; }
   .msg.success { background: var(--green-bg); color: var(--green-text); border: 1px solid #bfe3c9; }
   .msg.info { background: var(--accent-soft); color: var(--accent-dark); border: 1px solid #bcd9f2; }
+  .resend { display: none; margin: -8px 0 16px; font-size: 13px; color: var(--muted); }
+  .resend.show { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .resend .link[disabled] { color: var(--muted); cursor: default; text-decoration: none; }
 
   .back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 18px; }
   .back svg { width: 16px; height: 16px; }
@@ -176,6 +179,7 @@
           <h1 data-i18n="loginTitle"></h1>
           <p class="lead" data-i18n="loginLead"></p>
           <div class="msg" id="loginMsg"></div>
+          <div class="resend" id="resendBox"><span data-i18n="noMail"></span> <button type="button" class="link" id="resendBtn"></button></div>
           <div class="field">
             <label data-i18n="email" for="lEmail"></label>
             <div class="input-wrap">
@@ -216,6 +220,13 @@
             <div class="input-wrap">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
               <input id="rEmail" type="email" autocomplete="email" data-ph="emailPh">
+            </div>
+          </div>
+          <div class="field">
+            <label data-i18n="email2" for="rEmail2"></label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <input id="rEmail2" type="email" autocomplete="off" data-ph="email2Ph">
             </div>
           </div>
           <div class="field">
@@ -336,7 +347,12 @@
       eLinkExpired: "Linkin vaxtı bitib və ya yanlışdır. Yenisini istəyin.",
       eGeneric: "Xəta baş verdi: ",
       eConfig: "Verilənlər bazası qoşulmayıb: api.js faylı index.html ilə eyni qovluqda olmalı və içində SUPABASE_URL və SUPABASE_ANON_KEY yazılmalıdır.",
-      okConfirmSent: "Hesab yaradıldı! Təsdiq linki e-poçtunuza göndərildi — linkə basdıqdan sonra daxil olun.",
+      okConfirmSent: "Hesab yaradıldı! Təsdiq linki {email} ünvanına göndərildi — linkə basdıqdan sonra daxil olun. Məktub bir neçə dəqiqəyə gəlməsə, Spam / Junk (Lazımsız) qovluğuna baxın.",
+      noMail: "Məktub gəlmədi?", resendBtn: "Təsdiq məktubunu yenidən göndər", resendWait: "Yenidən göndər ({s} san.)",
+      okResent: "Təsdiq məktubu {email} ünvanına yenidən göndərildi. Spam / Junk qovluğuna da baxın.",
+      email2: "E-poçtu təkrar yazın", email2Ph: "Eyni e-poçt ünvanı",
+      eEmailMatch: "E-poçt ünvanları eyni deyil. Diqqətlə yoxlayın — təsdiq linki bu ünvana göndəriləcək.",
+      eEmailTypo: "Ünvanı yoxlayın: {s} nəzərdə tutmusunuz?",
       okConfirmed: "E-poçtunuz təsdiqləndi. CRM açılır...",
       okResetSent: "Bu e-poçt qeydiyyatdadırsa, şifrəni yeniləmək üçün link göndərildi. Poçt qutunuzu (və spam qovluğunu) yoxlayın.",
       okReset: "Şifrə yeniləndi. CRM açılır...",
@@ -379,7 +395,12 @@
       eLinkExpired: "The link has expired or is invalid. Request a new one.",
       eGeneric: "Something went wrong: ",
       eConfig: "Database not connected: api.js must be in the same folder as index.html, with SUPABASE_URL and SUPABASE_ANON_KEY filled in.",
-      okConfirmSent: "Account created! A confirmation link was sent to your email — sign in after clicking it.",
+      okConfirmSent: "Account created! A confirmation link was sent to {email} — sign in after clicking it. If it doesn't arrive within a few minutes, check your Spam / Junk folder.",
+      noMail: "Didn't get the email?", resendBtn: "Resend confirmation email", resendWait: "Resend ({s} s)",
+      okResent: "The confirmation email was sent again to {email}. Check your Spam / Junk folder too.",
+      email2: "Repeat email", email2Ph: "Same email address",
+      eEmailMatch: "The email addresses don't match. Check carefully — the confirmation link goes to this address.",
+      eEmailTypo: "Check the address: did you mean {s}?",
       okConfirmed: "Your email is confirmed. Opening the CRM...",
       okResetSent: "If this email is registered, a reset link has been sent. Check your inbox (and spam folder).",
       okReset: "Password updated. Opening the CRM...",
@@ -417,7 +438,12 @@
       eLinkExpired: "Срок действия ссылки истёк или она неверна. Запросите новую.",
       eGeneric: "Произошла ошибка: ",
       eConfig: "База данных не подключена: файл api.js должен лежать рядом с index.html и содержать SUPABASE_URL и SUPABASE_ANON_KEY.",
-      okConfirmSent: "Аккаунт создан! Ссылка для подтверждения отправлена на вашу почту — войдите после перехода по ней.",
+      okConfirmSent: "Аккаунт создан! Ссылка для подтверждения отправлена на {email} — войдите после перехода по ней. Если письмо не пришло за несколько минут, проверьте папку «Спам».",
+      noMail: "Письмо не пришло?", resendBtn: "Отправить письмо ещё раз", resendWait: "Отправить ещё раз ({s} с)",
+      okResent: "Письмо для подтверждения снова отправлено на {email}. Проверьте также папку «Спам».",
+      email2: "Повторите эл. почту", email2Ph: "Тот же адрес",
+      eEmailMatch: "Адреса эл. почты не совпадают. Проверьте внимательно — ссылка придёт на этот адрес.",
+      eEmailTypo: "Проверьте адрес: возможно, вы имели в виду {s}?",
       okConfirmed: "Эл. почта подтверждена. Открываем CRM...",
       okResetSent: "Если эта почта зарегистрирована, мы отправили ссылку для смены пароля. Проверьте входящие (и папку «Спам»).",
       okReset: "Пароль обновлён. Открываем CRM...",
@@ -436,6 +462,22 @@
   // ---------- Köməkçilər ----------
   const normEmail = (v) => v.trim().toLowerCase();
   const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  // Tez-tez səhv yazılan domenlər → düzgün variant
+  const DOMAIN_FIX = {
+    "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gmal.com": "gmail.com", "gamil.com": "gmail.com",
+    "gmaill.com": "gmail.com", "gnail.com": "gmail.com", "gmail.co": "gmail.com", "gmail.con": "gmail.com",
+    "gmail.cm": "gmail.com", "gmail.om": "gmail.com", "gmail.ru": "gmail.com", "gmail.az": "gmail.com",
+    "hotmial.com": "hotmail.com", "hotmai.com": "hotmail.com", "hotmil.com": "hotmail.com", "hotmail.co": "hotmail.com",
+    "hotmail.con": "hotmail.com", "homail.com": "hotmail.com", "outlok.com": "outlook.com", "outllok.com": "outlook.com",
+    "outlook.co": "outlook.com", "yahooo.com": "yahoo.com", "yaho.com": "yahoo.com", "yahoo.co": "yahoo.com",
+    "mail.r": "mail.ru", "mail.ri": "mail.ru", "yandex.r": "yandex.ru", "icloud.co": "icloud.com", "iclod.com": "icloud.com"
+  };
+  function typoFix(email) {
+    const at = email.lastIndexOf("@");
+    const fixed = DOMAIN_FIX[email.slice(at + 1)];
+    return fixed ? email.slice(0, at + 1) + fixed : "";
+  }
+  const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
   const strongEnough = (p) => p.length >= 8 && /[a-zA-Zəöüğışçİ]/.test(p) && /\d/.test(p);
   function strength(p) {
     let s = 0;
@@ -459,6 +501,7 @@
   function clearMsgs() {
     document.querySelectorAll(".view .msg").forEach(m => { m.className = "msg"; m.textContent = ""; });
     document.querySelectorAll("input.invalid").forEach(i => i.classList.remove("invalid"));
+    $("resendBox").classList.remove("show");
   }
   function bad(inputId, msgId, key) {
     $(inputId).classList.add("invalid");
@@ -501,6 +544,7 @@
     document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = tx[el.dataset.i18n]);
     document.querySelectorAll("[data-ph]").forEach(el => el.placeholder = tx[el.dataset.ph]);
     langPicker.set(lang);
+    if (typeof paintResend === "function" && $("resendBox").classList.contains("show")) paintResend();
     document.querySelectorAll(".toggle-pass").forEach(b => {
       const shown = $(b.dataset.target).type === "text";
       b.innerHTML = shown ? eyeOff : eyeOpen;
@@ -541,6 +585,8 @@
       } catch (e) {
         $("lPass").value = "";
         showMsg("loginMsg", errText(e));
+        const c = String((e && e.code) || "") + " " + String((e && e.message) || "").toLowerCase();
+        if (c.includes("email_not_confirmed") || c.includes("not confirmed")) showResend(email);
       }
     });
   }
@@ -552,6 +598,9 @@
     const pass = $("rPass").value, pass2 = $("rPass2").value;
     if (!name) return bad("rName", "regMsg", "eName");
     if (!validEmail(email)) return bad("rEmail", "regMsg", "eEmail");
+    const fix = typoFix(email);
+    if (fix) { bad("rEmail", "regMsg", "eEmailTypo"); showMsg("regMsg", fill(t("eEmailTypo"), { s: fix })); return false; }
+    if (normEmail($("rEmail2").value) !== email) return bad("rEmail2", "regMsg", "eEmailMatch");
     if (!strongEnough(pass)) return bad("rPass", "regMsg", "eWeak");
     if (pass !== pass2) return bad("rPass2", "regMsg", "eMatch");
     await busy("regBtn", async () => {
@@ -561,12 +610,46 @@
         updateStrength("rPass", "rStrength");
         if (r.confirmed) { openCrm("regMsg", "okLogin"); return; }
         $("lEmail").value = email;
+        $("rEmail2").value = "";
         go("login");
-        showMsg("loginMsg", t("okConfirmSent"), "success");
+        showMsg("loginMsg", fill(t("okConfirmSent"), { email }), "success");
+        showResend(email, 60);
       } catch (e) {
         showMsg("regMsg", errText(e));
       }
     });
+  }
+
+  // "Məktub gəlmədi?" — təsdiq məktubunu yenidən göndər (60 san. gözləmə ilə)
+  let resendEmail = "", resendLeft = 0, resendTimer = null;
+  function paintResend() {
+    const b = $("resendBtn");
+    b.disabled = resendLeft > 0;
+    b.textContent = resendLeft > 0 ? fill(t("resendWait"), { s: resendLeft }) : t("resendBtn");
+  }
+  function showResend(email, wait = 0) {
+    resendEmail = email;
+    resendLeft = wait;
+    $("resendBox").classList.add("show");
+    clearInterval(resendTimer);
+    paintResend();
+    if (wait > 0) resendTimer = setInterval(() => {
+      resendLeft--; paintResend();
+      if (resendLeft <= 0) clearInterval(resendTimer);
+    }, 1000);
+  }
+  async function doResend() {
+    if (!resendEmail || resendLeft > 0) return;
+    const b = $("resendBtn");
+    b.disabled = true; b.textContent = t("wait");
+    try {
+      await CrmApi.resendConfirmation(resendEmail, HERE);
+      showMsg("loginMsg", fill(t("okResent"), { email: resendEmail }), "success");
+      showResend(resendEmail, 60);
+    } catch (e) {
+      showMsg("loginMsg", errText(e));
+      showResend(resendEmail, e && e.status === 429 ? 60 : 0);
+    }
   }
 
   async function doForgot() {
@@ -609,6 +692,7 @@
     inp.focus();
   }));
   $("loginBtn").addEventListener("click", doLogin);
+  $("resendBtn").addEventListener("click", doResend);
   $("regBtn").addEventListener("click", doRegister);
   $("fSend").addEventListener("click", doForgot);
   $("nSave").addEventListener("click", doReset);
@@ -616,7 +700,7 @@
   $("nPass").addEventListener("input", () => updateStrength("nPass", "nStrength"));
   const enterMap = {
     lEmail: doLogin, lPass: doLogin,
-    rName: doRegister, rEmail: doRegister, rPass: doRegister, rPass2: doRegister,
+    rName: doRegister, rEmail: doRegister, rEmail2: doRegister, rPass: doRegister, rPass2: doRegister,
     fEmail: doForgot, nPass: doReset, nPass2: doReset
   };
   Object.entries(enterMap).forEach(([id, fn]) =>
