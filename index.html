@@ -390,6 +390,59 @@
   @media (max-width: 360px) {
     .stats { grid-template-columns: 1fr; }
   }
+
+  /* ---------- Hesabatlar ---------- */
+  .r-toolbar { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .r-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .r-field select, .r-field input { font: inherit; font-size: 14px; font-weight: 500; color: var(--text); padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+  .r-period { font-size: 13px; color: var(--muted); padding-bottom: 9px; }
+  .r-spacer { flex: 1; }
+  .r-toolbar .btn svg { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; }
+  .r-chart { margin-bottom: 22px; }
+  .rc-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 2px 0 10px; }
+  .rc-legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .rc-legend .sw.line { height: 3px; border-radius: 2px; vertical-align: 3px; background: #3f80bd; width: 16px; }
+  .rc-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  svg.rc { display: block; max-width: none; }
+  .rc-grid { stroke: #e7ecf2; stroke-width: 1; }
+  .rc-grid.zero { stroke: #b9c4d0; }
+  .rc-ax { font-size: 11px; fill: #7a8796; font-family: inherit; }
+  .rc-sales, .sw.rc-sales { fill: #7cc292; background: #7cc292; }
+  .rc-exp, .sw.rc-exp { fill: #e4a3a3; background: #e4a3a3; }
+  .rc-line { fill: none; stroke: #3f80bd; stroke-width: 2.5; stroke-linejoin: round; }
+  .rc-dot { fill: #fff; stroke: #3f80bd; stroke-width: 2.5; }
+  .rc-dot.neg { stroke: #c0504d; }
+  .r-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .r-table tfoot td { font-weight: 700; border-top: 2px solid var(--border); }
+  .r-table td.neg, .stat-num.neg { color: #c0504d; }
+  .print-head { display: none; }
+  @media (max-width: 600px) {
+    .r-toolbar { gap: 10px; }
+    .r-field { flex: 1 1 140px; }
+    .r-period { flex-basis: 100%; padding: 0; order: 5; }
+    .r-spacer { display: none; }
+    .r-toolbar .btn { flex: 1; }
+    #bellBtn { order: 12; }
+  }
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    body { background: #fff !important; }
+    .sidebar, .topbar, .promo, .credits, .toasts, .no-print, .nav-backdrop, .money-flow::before { display: none !important; }
+    .app, .main, .workspace { display: block !important; height: auto !important; overflow: visible !important; padding: 0 !important; }
+    .work-area { border: none !important; padding: 0 !important; box-shadow: none !important; }
+    .print-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 2px solid #3f80bd; padding-bottom: 10px; margin-bottom: 16px; font-size: 13px; }
+    .ph-logo { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 700; color: #3f80bd; }
+    .ph-logo b { color: #2f7a47; }
+    .ph-logo img { width: 30px; height: 30px; }
+    .print-head > div:last-child { text-align: right; }
+    .stats { grid-template-columns: repeat(4, 1fr) !important; }
+    .panel, .stat, table { break-inside: avoid; }
+    .table-wrap { overflow: visible !important; margin: 0 !important; padding: 0 !important; }
+    .table-wrap table { min-width: 0 !important; }
+    .rc-scroll { overflow: visible; }
+    svg.rc { width: 100% !important; height: auto !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
 </style>
 </head>
 <body>
@@ -410,6 +463,9 @@
       <li><button data-page="finance">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
         <span data-i18n="finance"></span></button></li>
+      <li><button data-page="reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>
+        <span data-i18n="reports"></span></button></li>
     </ul>
     <div class="ad-slot" id="adSlot"></div>
   </aside>
@@ -425,6 +481,7 @@
         <button type="button" class="page-tab" data-tab="customers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg></button>
         <button type="button" class="page-tab" data-tab="sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l2.5 12h11L21 7H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg></button>
         <button type="button" class="page-tab" data-tab="finance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg></button>
+        <button type="button" class="page-tab" data-tab="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg></button>
       </nav>
       <div class="actions">
         <div class="search">
@@ -569,7 +626,13 @@
         ["📈", "Rəqəmlərlə qərar verin", "Müştərinin statusu dəyişən kimi satış, gözlənilən gəlir və mənfəət avtomatik yenidən hesablanır."],
         ["☁️", "Hər yerdən əlçatan", "Məlumatlarınız təhlükəsiz bulud bazasında saxlanılır və istənilən cihazdan açılır."]
       ],
-      dashboard: "Dashboard", customers: "Müştərilər", sales: "Satış", finance: "Maliyyə",
+      dashboard: "Dashboard", customers: "Müştərilər", sales: "Satış", finance: "Maliyyə", reports: "Hesabatlar",
+      rPeriod: "Dövr", p6m: "Son 6 ay", p12m: "Son 12 ay", pYear: "Bu il", pLastYear: "Keçən il", pAll: "Bütün dövr", pCustom: "Seçilmiş aylar",
+      rFrom: "Başlanğıc", rTo: "Son", rChart: "Aylar üzrə satış, xərc və mənfəət", rMonthly: "Aylıq hesabat", rMonth: "Ay",
+      rByCat: "Xərclər — kateqoriyalar üzrə", rExcel: "Excel", rPdf: "PDF / Çap", rTotal: "Cəmi",
+      rNoData: "Seçilmiş dövrdə məlumat yoxdur.", rUndated: "Tarixi yazılmamış {n} müştəri hesabata daxil edilməyib.",
+      rGenerated: "Hazırlanma tarixi", rFile: "BizFlow hesabat", rSheetMonths: "Aylar", rSheetCats: "Kateqoriyalar",
+      rProfitLine: "Mənfəət", rXlsxDone: "Excel faylı hazırdır", rCount: "Müştəri sayı",
       addCustomer: "Müştəri əlavə et", editCustomer: "Müştərini redaktə et",
       name: "Ad Soyad", phone: "Telefon", email: "E-poçt", company: "Şirkət", workplace: "İş yeri",
       date: "Tarix", status: "Status", amount: "Məbləğ", amountAzn: "Məbləğ (₼)", owner: "Sahibi",
@@ -622,7 +685,13 @@
         ["📈", "Decide with numbers", "As soon as a customer's status changes, sales, expected revenue and profit are recalculated automatically."],
         ["☁️", "Available anywhere", "Your data is kept in a secure cloud database and opens on any device."]
       ],
-      dashboard: "Dashboard", customers: "Customers", sales: "Sales", finance: "Finance",
+      dashboard: "Dashboard", customers: "Customers", sales: "Sales", finance: "Finance", reports: "Reports",
+      rPeriod: "Period", p6m: "Last 6 months", p12m: "Last 12 months", pYear: "This year", pLastYear: "Last year", pAll: "All time", pCustom: "Custom months",
+      rFrom: "From", rTo: "To", rChart: "Sales, expenses and profit by month", rMonthly: "Monthly report", rMonth: "Month",
+      rByCat: "Expenses by category", rExcel: "Excel", rPdf: "PDF / Print", rTotal: "Total",
+      rNoData: "No data for the selected period.", rUndated: "{n} customers without a date are not included in the report.",
+      rGenerated: "Generated", rFile: "BizFlow report", rSheetMonths: "Months", rSheetCats: "Categories",
+      rProfitLine: "Profit", rXlsxDone: "Excel file is ready", rCount: "Customers",
       addCustomer: "Add customer", editCustomer: "Edit customer",
       name: "Full name", phone: "Phone", email: "Email", company: "Company", workplace: "Workplace",
       date: "Date", status: "Status", amount: "Amount", amountAzn: "Amount (₼)", owner: "Owner",
@@ -675,7 +744,13 @@
         ["📈", "Решения на основе цифр", "Как только меняется статус клиента, продажи, ожидаемый доход и прибыль пересчитываются автоматически."],
         ["☁️", "Доступ отовсюду", "Ваши данные хранятся в защищённой облачной базе и открываются на любом устройстве."]
       ],
-      dashboard: "Панель", customers: "Клиенты", sales: "Продажи", finance: "Финансы",
+      dashboard: "Панель", customers: "Клиенты", sales: "Продажи", finance: "Финансы", reports: "Отчёты",
+      rPeriod: "Период", p6m: "Последние 6 мес.", p12m: "Последние 12 мес.", pYear: "Этот год", pLastYear: "Прошлый год", pAll: "Весь период", pCustom: "Выбранные месяцы",
+      rFrom: "С", rTo: "По", rChart: "Продажи, расходы и прибыль по месяцам", rMonthly: "Помесячный отчёт", rMonth: "Месяц",
+      rByCat: "Расходы по категориям", rExcel: "Excel", rPdf: "PDF / Печать", rTotal: "Итого",
+      rNoData: "За выбранный период данных нет.", rUndated: "{n} клиентов без даты не включены в отчёт.",
+      rGenerated: "Дата формирования", rFile: "BizFlow отчёт", rSheetMonths: "Месяцы", rSheetCats: "Категории",
+      rProfitLine: "Прибыль", rXlsxDone: "Файл Excel готов", rCount: "Клиентов",
       addCustomer: "Добавить клиента", editCustomer: "Изменить клиента",
       name: "Имя и фамилия", phone: "Телефон", email: "Эл. почта", company: "Компания", workplace: "Должность",
       date: "Дата", status: "Статус", amount: "Сумма", amountAzn: "Сумма (₼)", owner: "Владелец",
@@ -966,6 +1041,256 @@
     </div></div>`;
   }
 
+
+  // ---------- Hesabatlar ----------
+  const REPORT_KEY = "simpleCrmReport";
+  let printing = false;
+  let report = (() => {
+    try { return Object.assign({ period: "6m", from: "", to: "" }, JSON.parse(localStorage.getItem(REPORT_KEY) || "{}")); }
+    catch (e) { return { period: "6m", from: "", to: "" }; }
+  })();
+  function saveReport() { try { localStorage.setItem(REPORT_KEY, JSON.stringify(report)); } catch (e) {} }
+
+  const ymOf = d => (/^\d{4}-\d{2}/.test(d || "") ? d.slice(0, 7) : "");
+  function ymAdd(ym, n) {
+    const [y, m] = ym.split("-").map(Number);
+    const d = new Date(y, m - 1 + n, 1);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+  }
+  const nowYm = () => today().slice(0, 7);
+  const MONTHS = {
+    az: ["Yanvar", "Fevral", "Mart", "Aprel", "May", "İyun", "İyul", "Avqust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"],
+    ru: ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"],
+    en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+  };
+  const MONTHS_SHORT = {
+    az: ["Yan", "Fev", "Mar", "Apr", "May", "İyn", "İyl", "Avq", "Sen", "Okt", "Noy", "Dek"],
+    ru: ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"],
+    en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+  };
+  function monthLabel(ym, long) {
+    const [y, m] = ym.split("-").map(Number);
+    const names = (long ? MONTHS : MONTHS_SHORT)[lang] || MONTHS.en;
+    return long ? `${names[m - 1]} ${y}` : `${names[m - 1]} ’${String(y).slice(2)}`;
+  }
+
+  // Seçilmiş dövrün ayları (köhnədən yeniyə)
+  function reportRange() {
+    const cur = nowYm();
+    let from, to = cur;
+    if (report.period === "12m") from = ymAdd(cur, -11);
+    else if (report.period === "year") from = cur.slice(0, 4) + "-01";
+    else if (report.period === "lastyear") { const y = Number(cur.slice(0, 4)) - 1; from = y + "-01"; to = y + "-12"; }
+    else if (report.period === "all") {
+      const all = customers.map(c => ymOf(c.date)).concat(expenses.map(e => ymOf(e.date))).filter(Boolean).sort();
+      from = all[0] || cur; to = all.length && all[all.length - 1] > cur ? all[all.length - 1] : cur;
+    } else if (report.period === "custom") {
+      from = /^\d{4}-\d{2}$/.test(report.from) ? report.from : ymAdd(cur, -5);
+      to = /^\d{4}-\d{2}$/.test(report.to) ? report.to : cur;
+      if (from > to) [from, to] = [to, from];
+    } else from = ymAdd(cur, -5);
+    const months = [];
+    for (let m = from; m <= to && months.length < 120; m = ymAdd(m, 1)) months.push(m);
+    return months;
+  }
+
+  function reportData() {
+    const months = reportRange();
+    const rows = months.map(ym => ({ ym, sales: 0, expected: 0, exp: 0, profit: 0, count: 0 }));
+    const byYm = Object.fromEntries(rows.map(r => [r.ym, r]));
+    const byCat = Object.fromEntries(CATEGORIES.map(k => [k, 0]));
+    let undated = 0;
+    customers.forEach(c => {
+      const ym = ymOf(c.date);
+      if (!ym) { undated++; return; }
+      const r = byYm[ym]; if (!r) return;
+      if (c.status === "active") { r.sales += c.amount; r.count++; }
+      else if (c.status === "inprogress" || c.status === "pending") r.expected += c.amount;
+    });
+    expenses.forEach(e => {
+      const r = byYm[ymOf(e.date)]; if (!r) return;
+      r.exp += e.amount; byCat[e.cat] = (byCat[e.cat] || 0) + e.amount;
+    });
+    const tot = { sales: 0, expected: 0, exp: 0, profit: 0, count: 0 };
+    rows.forEach(r => {
+      r.profit = Math.round((r.sales - r.exp) * 100) / 100;
+      ["sales", "expected", "exp", "profit", "count"].forEach(k => tot[k] += r[k]);
+    });
+    return { rows, tot, byCat, undated };
+  }
+
+  // Yuvarlaq oxu bölgüsü: 0, 1k, 2k ...
+  function niceMax(v) {
+    if (v <= 0) return 100;
+    const p = Math.pow(10, Math.floor(Math.log10(v)));
+    for (const k of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (k * p >= v) return k * p;
+    return 10 * p;
+  }
+  const shortMoney = v => {
+    const a = Math.abs(v);
+    const s = a >= 1e6 ? (a / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M"
+      : a >= 1e3 ? (a / 1e3).toFixed(a >= 1e4 ? 0 : 1).replace(/\.0$/, "") + "k" : String(Math.round(a));
+    return (v < 0 ? "−" : "") + s;
+  };
+
+  function niceStep(v) {
+    if (v <= 0) return 100;
+    const p = Math.pow(10, Math.floor(Math.log10(v)));
+    for (const k of [1, 2, 2.5, 5, 10]) if (k * p >= v) return k * p;
+    return 10 * p;
+  }
+  function reportChart(t, rows) {
+    // Enini ekrana görə seç: geniş ekranda uzanmasın, dar ekranda sağa-sola sürüşsün
+    const box = printing ? 680 : ($("workArea") ? $("workArea").clientWidth - 70 : 800);
+    const W = Math.max(rows.length * 46 + 70, Math.min(box, 1400), 320), H = 300, L = 54, R = 14, TOP = 16, B = 34;
+    const ch = H - TOP - B, cw = W - L - R;
+    const vals = rows.flatMap(r => [r.sales, r.exp, r.profit]);
+    const rawMax = Math.max(0, ...vals), rawMin = Math.min(0, ...vals);
+    const st = niceStep((rawMax - rawMin) / 4 || 100);
+    const hi = Math.max(st, Math.ceil(rawMax / st) * st), lo = Math.floor(rawMin / st) * st;
+    const span = hi - lo || 1;
+    const y = v => TOP + (hi - v) / span * ch;
+    const step = cw / rows.length, bw = Math.min(26, step * 0.3);
+    let g = "";
+    for (let v = lo; v <= hi + st / 2; v += st) {
+      const yy = y(v).toFixed(1);
+      g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" class="rc-grid${Math.abs(v) < 1e-9 ? " zero" : ""}"/>
+            <text x="${L - 8}" y="${yy}" class="rc-ax" text-anchor="end" dominant-baseline="middle">${shortMoney(v)}</text>`;
+    }
+    let bars = "", pts = [];
+    rows.forEach((r, i) => {
+      const cx = L + step * i + step / 2;
+      const bar = (v, x, cls, label) => {
+        const y0 = y(0), y1 = y(v), top = Math.min(y0, y1), h = Math.max(Math.abs(y0 - y1), v ? 1.5 : 0);
+        return `<rect x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" class="${cls}"><title>${esc(monthLabel(r.ym, true))} — ${label}: ${money(v)}</title></rect>`;
+      };
+      bars += bar(r.sales, cx - bw - 2, "rc-sales", t.kSales) + bar(r.exp, cx + 2, "rc-exp", t.kExpenses);
+      bars += `<text x="${cx.toFixed(1)}" y="${H - 12}" class="rc-ax" text-anchor="middle">${esc(monthLabel(r.ym))}</text>`;
+      pts.push([cx, y(r.profit), r]);
+    });
+    const line = pts.length > 1 ? `<polyline class="rc-line" points="${pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}"/>` : "";
+    const dots = pts.map(([x, yy, r]) => `<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="4" class="rc-dot${r.profit < 0 ? " neg" : ""}"><title>${esc(monthLabel(r.ym, true))} — ${t.rProfitLine}: ${money(r.profit)}</title></circle>`).join("");
+    return `<div class="rc-legend">
+        <span><i class="sw rc-sales"></i>${t.kSales}</span>
+        <span><i class="sw rc-exp"></i>${t.kExpenses}</span>
+        <span><i class="sw line"></i>${t.rProfitLine}</span>
+      </div>
+      <div class="rc-scroll"><svg class="rc" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(t.rChart)}">${g}${bars}${line}${dots}</svg></div>`;
+  }
+
+  function reportsPage(t) {
+    const D = reportData(), periods = ["6m", "12m", "year", "lastyear", "all", "custom"];
+    const pName = { "6m": t.p6m, "12m": t.p12m, year: t.pYear, lastyear: t.pLastYear, all: t.pAll, custom: t.pCustom };
+    const months = D.rows.map(r => r.ym);
+    const periodText = months.length ? `${monthLabel(months[0], true)} — ${monthLabel(months[months.length - 1], true)}` : "";
+    const empty = !D.rows.some(r => r.sales || r.exp || r.expected);
+    const maxCat = Math.max(...CATEGORIES.map(k => D.byCat[k]), 1);
+    const catSum = CATEGORIES.reduce((a, k) => a + D.byCat[k], 0);
+    return `<div class="report">
+      <div class="print-head">
+        <div class="ph-logo"><img src="favicon.svg" alt=""><span>Biz<b>Flow</b></span></div>
+        <div><b>${esc(t.reports)}</b> · ${esc(periodText)}<br><small>${esc(t.rGenerated)}: ${esc(today())}${me ? " · " + esc(me.full_name || me.email) : ""}</small></div>
+      </div>
+      <div class="r-toolbar no-print">
+        <label class="r-field">${t.rPeriod}
+          <select id="rPeriod">${periods.map(p => `<option value="${p}"${p === report.period ? " selected" : ""}>${pName[p]}</option>`).join("")}</select>
+        </label>
+        ${report.period === "custom" ? `
+        <label class="r-field">${t.rFrom}<input type="month" id="rFrom" value="${esc(months[0] || "")}"></label>
+        <label class="r-field">${t.rTo}<input type="month" id="rTo" value="${esc(months[months.length - 1] || "")}"></label>` : ""}
+        <span class="r-period">${esc(periodText)}</span>
+        <span class="r-spacer"></span>
+        <button class="btn" id="rXlsx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v3h16v-3"/></svg>${t.rExcel}</button>
+        <button class="btn" id="rPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>${t.rPdf}</button>
+      </div>
+      <div class="stats">
+        <div class="stat k-sales"><div class="stat-label">${t.kSales}</div><div class="stat-num">${money(D.tot.sales)}</div><div class="stat-sub">${D.tot.count} ${t.customersCount}</div></div>
+        <div class="stat k-exp-in"><div class="stat-label">${t.kExpected}</div><div class="stat-num">${money(D.tot.expected)}</div><div class="stat-sub">${t.kExpectedSub}</div></div>
+        <div class="stat k-cost"><div class="stat-label">${t.kExpenses}</div><div class="stat-num">${money(D.tot.exp)}</div><div class="stat-sub">${t.kExpensesSub}</div></div>
+        <div class="stat"><div class="stat-label">${t.kProfit}</div><div class="stat-num ${D.tot.profit < 0 ? "neg" : ""}">${money(D.tot.profit)}</div><div class="stat-sub">${t.kProfitSub}</div></div>
+      </div>
+      <div class="panel r-chart"><div class="section-title">${t.rChart}</div>
+        ${empty ? `<div class="empty">${t.rNoData}</div>` : reportChart(t, D.rows)}
+        ${D.undated ? `<div class="r-note">${esc(t.rUndated.replace("{n}", D.undated))}</div>` : ""}
+      </div>
+      <div class="section-title"><span>${t.rMonthly}</span></div>
+      <div class="table-wrap"><table class="r-table">
+        <thead><tr><th>${t.rMonth}</th><th class="num">${t.kSales}</th><th class="num">${t.kExpected}</th><th class="num">${t.kExpenses}</th><th class="num">${t.kProfit}</th></tr></thead>
+        <tbody>${D.rows.slice().reverse().map(r => `<tr>
+          <td>${esc(monthLabel(r.ym, true))}</td>
+          <td class="num">${money(r.sales)}</td><td class="num">${money(r.expected)}</td>
+          <td class="num">${money(r.exp)}</td><td class="num ${r.profit < 0 ? "neg" : ""}">${money(r.profit)}</td></tr>`).join("")}</tbody>
+        <tfoot><tr><td>${t.rTotal}</td><td class="num">${money(D.tot.sales)}</td><td class="num">${money(D.tot.expected)}</td>
+          <td class="num">${money(D.tot.exp)}</td><td class="num ${D.tot.profit < 0 ? "neg" : ""}">${money(D.tot.profit)}</td></tr></tfoot>
+      </table></div>
+      <div class="panels"><div class="panel"><div class="section-title">${t.rByCat}</div>
+        ${CATEGORIES.map(k => `<div class="bar-row">
+          <div class="bar-head"><span>${t["cat_" + k]}</span><b>${money(D.byCat[k])}</b></div>
+          <div class="bar"><div class="b-exp" style="width:${(D.byCat[k] / maxCat * 100).toFixed(1)}%"></div></div></div>`).join("")}
+        <div class="panel-total"><span>${t.rTotal}</span><span>${money(catSum)}</span></div>
+      </div></div>
+    </div>`;
+  }
+
+  // ---- Excel (.xlsx) faylı: kənar kitabxanasız, sadə ZIP ----
+  const CRC_TABLE = (() => { const tb = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; tb[n] = c >>> 0; } return tb; })();
+  function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_TABLE[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zipStore(files) {
+    const enc = new TextEncoder(), parts = [], central = []; let offset = 0;
+    const u16 = v => [v & 255, (v >>> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+    files.forEach(([name, text]) => {
+      const nb = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+      const head = [0x50, 0x4b, 3, 4, ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nb.length), ...u16(0)];
+      parts.push(new Uint8Array(head), nb, data);
+      central.push(new Uint8Array([0x50, 0x4b, 1, 2, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nb.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset)]), nb);
+      offset += head.length + nb.length + data.length;
+    });
+    const cdSize = central.reduce((a, p) => a + p.length, 0);
+    const end = new Uint8Array([0x50, 0x4b, 5, 6, 0, 0, 0, 0, ...u16(files.length), ...u16(files.length), ...u32(cdSize), ...u32(offset), 0, 0]);
+    return new Blob([...parts, ...central, end], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  }
+  const xmlEsc = v => String(v).replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
+  // rows: [[{v, s}]] — s: 1 qalın, 2 pul, 3 qalın pul
+  function sheetXml(rows, widths) {
+    const col = i => String.fromCharCode(65 + i);
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">`
+      + `<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>`
+      + rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((c, ci) => {
+          if (c == null) return "";
+          const o = typeof c === "object" ? c : { v: c }, ref = col(ci) + (ri + 1), st = o.s ? ` s="${o.s}"` : "";
+          return typeof o.v === "number" ? `<c r="${ref}"${st}><v>${o.v}</v></c>`
+            : `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xmlEsc(o.v)}</t></is></c>`;
+        }).join("") + `</row>`).join("")
+      + `</sheetData></worksheet>`;
+  }
+  function downloadReportXlsx() {
+    const t = texts[lang], D = reportData();
+    const m = D.rows.map(r => r.ym), period = m.length ? `${monthLabel(m[0], true)} — ${monthLabel(m[m.length - 1], true)}` : "";
+    const head = [{ v: t.rMonth, s: 1 }, { v: t.kSales, s: 1 }, { v: t.kExpected, s: 1 }, { v: t.kExpenses, s: 1 }, { v: t.kProfit, s: 1 }, { v: t.rCount, s: 1 }];
+    const s1 = [[{ v: `BizFlow — ${t.reports}`, s: 1 }], [period], [`${t.rGenerated}: ${today()}`], [], head]
+      .concat(D.rows.map(r => [monthLabel(r.ym, true), { v: r.sales, s: 2 }, { v: r.expected, s: 2 }, { v: r.exp, s: 2 }, { v: r.profit, s: 2 }, r.count]))
+      .concat([[{ v: t.rTotal, s: 1 }, { v: D.tot.sales, s: 3 }, { v: D.tot.expected, s: 3 }, { v: D.tot.exp, s: 3 }, { v: D.tot.profit, s: 3 }, { v: D.tot.count, s: 1 }]]);
+    const s2 = [[{ v: t.rByCat, s: 1 }], [period], [], [{ v: t.category || "Kateqoriya", s: 1 }, { v: t.amount, s: 1 }]]
+      .concat(CATEGORIES.map(k => [t["cat_" + k], { v: D.byCat[k], s: 2 }]))
+      .concat([[{ v: t.rTotal, s: 1 }, { v: CATEGORIES.reduce((a, k) => a + D.byCat[k], 0), s: 3 }]]);
+    const sn = v => xmlEsc(String(v).replace(/[\\/?*\[\]:]/g, " ").slice(0, 31));
+    const blob = zipStore([
+      ["[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+      ["_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+      ["xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${sn(t.rSheetMonths)}" sheetId="1" r:id="rId1"/><sheet name="${sn(t.rSheetCats)}" sheetId="2" r:id="rId2"/></sheets></workbook>`],
+      ["xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+      ["xl/styles.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+      ["xl/worksheets/sheet1.xml", sheetXml(s1, [22, 16, 18, 16, 16, 12])],
+      ["xl/worksheets/sheet2.xml", sheetXml(s2, [26, 16])]
+    ]);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${t.rFile} ${m[0] || ""}_${m[m.length - 1] || ""}.xlsx`.replace(/\s+/g, " ");
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    notify(t.rXlsxDone, a.download, "info");
+  }
+
   function render() {
     const t = texts[lang];
     document.documentElement.lang = lang;
@@ -1022,6 +1347,8 @@
           + `<div class="section-title"><span>${t.expensesList}</span>
                ${canEdit() ? `<button class="btn btn-primary" id="addExpBtn">+ ${t.addExpense}</button>` : ""}</div>`
           + expensesTable(t);
+      } else if (page === "reports") {
+        html = reportsPage(t);
       }
     }
     $("workArea").innerHTML = html;
@@ -1226,6 +1553,23 @@
     b.addEventListener("click", () => { page = b.dataset.page; pendingDelete = null; setNav(false); render(); }));
   document.querySelectorAll(".page-tab").forEach(b =>
     b.addEventListener("click", () => { page = b.dataset.tab; pendingDelete = null; render(); }));
+  // Hesabatlar: dövr seçimi və yükləmə düymələri
+  $("workArea").addEventListener("change", e => {
+    if (e.target.id === "rPeriod") { report.period = e.target.value; if (report.period !== "custom") { report.from = report.to = ""; } else { const m = reportRange(); report.from = m[0]; report.to = m[m.length - 1]; } saveReport(); render(); }
+    else if (e.target.id === "rFrom" || e.target.id === "rTo") { report[e.target.id === "rFrom" ? "from" : "to"] = e.target.value; saveReport(); render(); }
+  });
+  $("workArea").addEventListener("click", e => {
+    if (e.target.closest("#rXlsx")) downloadReportXlsx();
+    else if (e.target.closest("#rPrint")) { printing = true; render(); window.print(); }
+  });
+  // Çap / PDF zamanı qrafiki A4 eninə görə yenidən çək
+  window.addEventListener("beforeprint", () => { if (page === "reports") { printing = true; render(); } });
+  window.addEventListener("afterprint", () => { if (printing) { printing = false; render(); } });
+  let rsTimer = null;
+  window.addEventListener("resize", () => {
+    if (page !== "reports") return;
+    clearTimeout(rsTimer); rsTimer = setTimeout(render, 200);
+  });
   // Telefonda sol menyu açılan panel kimi işləyir
   function setNav(open) {
     document.querySelector(".app").classList.toggle("nav-open", open);
