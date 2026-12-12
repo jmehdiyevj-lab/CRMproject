@@ -109,6 +109,12 @@ Müştəri və xərc məlumatları Supabase bazasında saxlanılır — fayl də
 
 ## Dəyişikliklər tarixçəsi
 
+### 12 dekabr 2026
+
+- **Hesabatlar** bölməsi (5-ci simvol): dövr seçimi, aylar üzrə satış/xərc/mənfəət qrafiki, aylıq cədvəl, xərclərin kateqoriya bölgüsü; **Excel (.xlsx)** və **PDF / Çap** ixracı.
+- **Xoş gəlmə pəncərəsi** — CRM-də hər yeni sessiyada istifadəçinin adı ilə; giriş səhifəsində isə saytı bu cihazda ilk dəfə açan yeni istifadəçiyə, daxil olmazdan əvvəl (AZ/RU/EN).
+- Domen: variantlar yoxlanıldı (bizflowcrm.app, bizflowaz.com və s.), alış təxirə salındı.
+
 ### 10 dekabr 2026
 
 **Kod (bu repoda, crmproject1.vercel.app-da canlı):**
