@@ -150,6 +150,20 @@
 
   .demo-note { margin-top: 26px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.5; }
 
+  /* Yeni istifadəçi üçün xoş gəlmə pəncərəsi */
+  .w-overlay { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(47,59,74,.35); backdrop-filter: blur(3px); }
+  .w-overlay.open { display: flex; animation: wFade .2s ease; }
+  .w-card { position: relative; width: 420px; max-width: 100%; background: var(--panel); border-radius: 16px; text-align: center; padding: 30px 28px 24px; overflow: hidden; box-shadow: 0 20px 50px rgba(30,45,65,.18); animation: wPop .25s ease; }
+  .w-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: linear-gradient(90deg, #3f80bd, #8fd3a6); }
+  .w-logo svg { width: 56px; height: 56px; display: block; margin: 0 auto 14px; }
+  .w-tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .02em; color: #2f7a47; background: #eef8f1; border-radius: 999px; padding: 4px 10px; margin-bottom: 10px; }
+  .w-card h2 { font-size: 21px; margin-bottom: 10px; }
+  body.w-open #langPick { position: relative; z-index: 210; }
+  .w-card p { color: var(--muted); font-size: 15px; line-height: 1.6; margin-bottom: 22px; }
+  .w-card .btn { width: auto; min-width: 150px; padding: 10px 20px; font-size: 15px; }
+  @keyframes wFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes wPop { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .w-overlay.open, .w-card { animation: none; } }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
   @media (max-width: 760px) {
@@ -319,6 +333,16 @@
   </div>
 
 
+<div class="w-overlay" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <div class="w-card">
+    <div class="w-logo"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="11" fill="#3f80bd"/><path d="M15 33V11h9a5.5 5.5 0 0 1 0 11h-9h10a5.5 5.5 0 0 1 0 11z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M33 30V12m-4 4 4-4 4 4" fill="none" stroke="#8fd3a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="w-tag" data-i18n="wTag"></div>
+    <h2 id="welcomeTitle" data-i18n="wTitle"></h2>
+    <p data-i18n="wText"></p>
+    <button class="btn btn-primary" id="welcomeBtn" data-i18n="wBtn"></button>
+  </div>
+</div>
+
 <script src="lang.js"></script>
 <script src="api.js"></script>
 <script>
@@ -331,6 +355,8 @@
   const texts = {
     az: {
       lang: "English",
+      wTag: "Xəbər", wTitle: "BizFlow-a xoş gəlmisiniz!", wBtn: "Başlayaq",
+      wText: "Biznesinizin bütün rəqəmləri bir yerdədir — müştərilər, satışlar və xərclər. Sizə uğurlu və bərəkətli iş günü arzulayırıq!",
       brandTitle: "Müştərilərinizi, satışlarınızı və maliyyənizi bir yerdə idarə edin",
       brandText: "Sadə və aydın CRM — gündəlik işinizi asanlaşdırmaq üçün.",
       f1: "Müştərilər", f1s: "Əlaqə məlumatları və statuslar",
@@ -379,6 +405,8 @@
     },
     en: {
       lang: "Azərbaycanca",
+      wTag: "News", wTitle: "Welcome to BizFlow!", wBtn: "Let's start",
+      wText: "All your business numbers in one place — customers, sales and expenses. We wish you a productive and successful day!",
       brandTitle: "Manage your customers, sales and finances in one place",
       brandText: "A simple, clear CRM to make your daily work easier.",
       f1: "Customers", f1s: "Contact details and statuses",
@@ -426,6 +454,8 @@
       okLogin: "Signed in. Opening the CRM..."
     },
     ru: {
+      wTag: "Новость", wTitle: "Добро пожаловать в BizFlow!", wBtn: "Начать",
+      wText: "Все цифры вашего бизнеса в одном месте — клиенты, продажи и расходы. Желаем вам продуктивного и успешного дня!",
       brandTitle: "Управляйте клиентами, продажами и финансами в одном месте",
       brandText: "Простая и понятная CRM, которая облегчает ежедневную работу.",
       loginTitle: "Добро пожаловать", loginLead: "Войдите в аккаунт, чтобы продолжить.",
@@ -743,8 +773,31 @@
     }
     // Artıq daxil olubsa — birbaşa CRM-ə
     if (CrmApi.readSession()) { location.replace(CRM_PAGE); return; }
+    if (showFirstWelcome()) return;
     setTimeout(() => $("lEmail").focus(), 30);
   })();
+
+  // Bu cihazda saytı ilk dəfə açan (yeni) istifadəçiyə — daxil olmazdan əvvəl bir dəfə
+  function showFirstWelcome() {
+    const KEY = "bizflowFirstVisit";
+    try { if (localStorage.getItem(KEY)) return false; localStorage.setItem(KEY, "1"); } catch (e) { return false; }
+    // CRM-də eyni sessiyada pəncərə təkrar çıxmasın
+    try { sessionStorage.setItem("bizflowWelcomeShown", "1"); } catch (e) {}
+    const ov = $("welcomeOverlay");
+    ov.classList.add("open");
+    document.body.classList.add("w-open");
+    setTimeout(() => $("welcomeBtn").focus(), 30);
+    const close = () => {
+      if (!ov.classList.contains("open")) return;
+      ov.classList.remove("open");
+      document.body.classList.remove("w-open");
+      setTimeout(() => $("lEmail").focus(), 30);
+    };
+    $("welcomeBtn").addEventListener("click", close);
+    ov.addEventListener("click", e => { if (e.target === ov) close(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+    return true;
+  }
 </script>
 </body>
 </html>
