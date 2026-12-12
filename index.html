@@ -287,6 +287,15 @@
     animation: popIn .22s ease;
   }
   .modal h2 { font-size: 18px; margin-bottom: 18px; padding-right: 30px; }
+  .welcome { width: 420px; text-align: center; padding: 30px 28px 24px; overflow: hidden; }
+  .welcome::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: linear-gradient(90deg, #3f80bd, #8fd3a6); }
+  .welcome-logo svg { width: 56px; height: 56px; display: block; margin: 0 auto 14px; animation: wlRise .6s ease both; }
+  .welcome-tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .02em; color: #2f7a47; background: #eef8f1; border-radius: 999px; padding: 4px 10px; margin-bottom: 10px; }
+  .welcome h2 { padding: 0; margin-bottom: 10px; font-size: 21px; }
+  .welcome p { color: var(--muted); font-size: 15px; line-height: 1.6; margin-bottom: 22px; }
+  .welcome .btn { min-width: 150px; padding: 10px 20px; font-size: 15px; }
+  @keyframes wlRise { from { opacity: 0; transform: translateY(8px) scale(.92); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .welcome-logo svg { animation: none; } }
   .modal-close {
     position: absolute; top: 14px; right: 14px; width: 32px; height: 32px;
     border: none; border-radius: 8px; background: transparent; cursor: pointer;
@@ -382,6 +391,8 @@
     .promo-dots { display: none; }
     .promo-icon { display: none; }
     .overlay { align-items: flex-end; padding: 0; }
+    .welcome-overlay { align-items: center; padding: 16px; }
+    .modal.welcome { border-radius: 16px; padding: 28px 20px 22px; }
     .modal { width: 100%; max-height: 92dvh; border-radius: 16px 16px 0 0; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); }
     .row { flex-direction: column; gap: 0; }
     .modal-actions .btn { flex: 1; padding: 11px; }
@@ -520,6 +531,16 @@
 </div>
 
 <!-- Müştəri pop-up pəncərəsi -->
+<div class="overlay welcome-overlay" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <div class="modal welcome">
+    <div class="welcome-logo"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="11" fill="#3f80bd"/><path d="M15 33V11h9a5.5 5.5 0 0 1 0 11h-9h10a5.5 5.5 0 0 1 0 11z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M33 30V12m-4 4 4-4 4 4" fill="none" stroke="#8fd3a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="welcome-tag" id="welcomeTag"></div>
+    <h2 id="welcomeTitle"></h2>
+    <p id="welcomeText"></p>
+    <button class="btn btn-primary" id="welcomeBtn"></button>
+  </div>
+</div>
+
 <div class="overlay" id="customerOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <button class="modal-close" data-close="customerOverlay" data-i18n-title="close">&times;</button>
@@ -627,6 +648,7 @@
         ["☁️", "Hər yerdən əlçatan", "Məlumatlarınız təhlükəsiz bulud bazasında saxlanılır və istənilən cihazdan açılır."]
       ],
       dashboard: "Dashboard", customers: "Müştərilər", sales: "Satış", finance: "Maliyyə", reports: "Hesabatlar",
+      wTag: "Xəbər", wTitle: "BizFlow-a xoş gəlmisiniz{name}!", wText: "Biznesinizin bütün rəqəmləri bir yerdədir — müştərilər, satışlar və xərclər. Sizə uğurlu və bərəkətli iş günü arzulayırıq!", wBtn: "Başlayaq",
       rPeriod: "Dövr", p6m: "Son 6 ay", p12m: "Son 12 ay", pYear: "Bu il", pLastYear: "Keçən il", pAll: "Bütün dövr", pCustom: "Seçilmiş aylar",
       rFrom: "Başlanğıc", rTo: "Son", rChart: "Aylar üzrə satış, xərc və mənfəət", rMonthly: "Aylıq hesabat", rMonth: "Ay",
       rByCat: "Xərclər — kateqoriyalar üzrə", rExcel: "Excel", rPdf: "PDF / Çap", rTotal: "Cəmi",
@@ -686,6 +708,7 @@
         ["☁️", "Available anywhere", "Your data is kept in a secure cloud database and opens on any device."]
       ],
       dashboard: "Dashboard", customers: "Customers", sales: "Sales", finance: "Finance", reports: "Reports",
+      wTag: "News", wTitle: "Welcome to BizFlow{name}!", wText: "All your business numbers in one place — customers, sales and expenses. We wish you a productive and successful day!", wBtn: "Let's start",
       rPeriod: "Period", p6m: "Last 6 months", p12m: "Last 12 months", pYear: "This year", pLastYear: "Last year", pAll: "All time", pCustom: "Custom months",
       rFrom: "From", rTo: "To", rChart: "Sales, expenses and profit by month", rMonthly: "Monthly report", rMonth: "Month",
       rByCat: "Expenses by category", rExcel: "Excel", rPdf: "PDF / Print", rTotal: "Total",
@@ -745,6 +768,7 @@
         ["☁️", "Доступ отовсюду", "Ваши данные хранятся в защищённой облачной базе и открываются на любом устройстве."]
       ],
       dashboard: "Панель", customers: "Клиенты", sales: "Продажи", finance: "Финансы", reports: "Отчёты",
+      wTag: "Новость", wTitle: "Добро пожаловать в BizFlow{name}!", wText: "Все цифры вашего бизнеса в одном месте — клиенты, продажи и расходы. Желаем вам продуктивного и успешного дня!", wBtn: "Начать",
       rPeriod: "Период", p6m: "Последние 6 мес.", p12m: "Последние 12 мес.", pYear: "Этот год", pLastYear: "Прошлый год", pAll: "Весь период", pCustom: "Выбранные месяцы",
       rFrom: "С", rTo: "По", rChart: "Продажи, расходы и прибыль по месяцам", rMonthly: "Помесячный отчёт", rMonth: "Месяц",
       rByCat: "Расходы по категориям", rExcel: "Excel", rPdf: "PDF / Печать", rTotal: "Итого",
@@ -1302,6 +1326,7 @@
     if (keepStatus) $("cStatus").value = keepStatus;
     if (keepCat) $("eCat").value = keepCat;
     langPicker.set(lang);
+    if ($("welcomeOverlay").classList.contains("open")) paintWelcome();
     $("pageTitle").textContent = t[page];
     document.querySelectorAll(".page-tab").forEach(b => {
       const on = b.dataset.tab === page;
@@ -1400,6 +1425,7 @@
       customers = (cRows || []).map(fromDbCustomer);
       expenses = (eRows || []).map(fromDbExpense);
       state = "ready";
+      setTimeout(showWelcome, 350);
     } catch (e) {
       if (handleAuthError(e)) return;
       loadError = errText(e);
@@ -1412,6 +1438,25 @@
   let editIndex = null; // null = yeni müştəri
   const cFields = ["cName", "cCompany", "cWorkplace", "cPhone", "cEmail", "cAmount", "cDate"];
   const eFields = ["eDesc", "eAmount", "eDate"];
+
+  // Xoş gəlmə pəncərəsi: hər yeni sessiyada (brauzer açılanda / yeni girişdə) bir dəfə
+  const WELCOME_KEY = "bizflowWelcomeShown";
+  function paintWelcome() {
+    const t = texts[lang];
+    const first = me && me.full_name ? String(me.full_name).trim().split(/\s+/)[0] : "";
+    $("welcomeTag").textContent = t.wTag;
+    $("welcomeTitle").textContent = t.wTitle.replace("{name}", first ? ", " + first : "");
+    $("welcomeText").textContent = t.wText;
+    $("welcomeBtn").textContent = t.wBtn;
+  }
+  function showWelcome() {
+    try { if (sessionStorage.getItem(WELCOME_KEY)) return; sessionStorage.setItem(WELCOME_KEY, "1"); } catch (e) {}
+    if (document.querySelector(".overlay.open")) return;
+    paintWelcome();
+    openOverlay("welcomeOverlay", "welcomeBtn");
+  }
+  $("welcomeBtn").addEventListener("click", () => closeOverlay("welcomeOverlay"));
+  $("welcomeOverlay").addEventListener("click", e => { if (e.target.id === "welcomeOverlay") closeOverlay("welcomeOverlay"); });
 
   function openOverlay(id, focusId) {
     $(id).classList.add("open");
@@ -1700,6 +1745,7 @@
   });
 
   $("logoutBtn").addEventListener("click", async () => {
+    try { sessionStorage.removeItem(WELCOME_KEY); } catch (e) {}
     await CrmApi.signOut();
     location.href = LOGIN_PAGE;
   });
